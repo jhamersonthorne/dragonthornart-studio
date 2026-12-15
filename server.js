@@ -1,0 +1,148 @@
+require('dotenv').config();
+const express = require('express');
+const multer = require('multer');
+const sharp = require('sharp');
+const PDFDocument = require('pdfkit');
+const axios = require('axios');
+const cloudinary = require('cloudinary').v2;
+const fs = require('fs');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET
+});
+
+if (!fs.existsSync('uploads/temp')) fs.mkdirSync('uploads/temp', { recursive: true });
+const upload = multer({ dest: 'uploads/temp/' });
+const shopSessions = {};
+
+const PRINTFUL_TEMPLATES = {
+  'gildan-64000': {
+    name: 'Gildan 64000 Unisex Softstyle T-Shirt',
+    provider: 'Printful',
+    material: '100% ring-spun cotton (4.5 oz/yd²), pre-shrunk, shoulder-to-shoulder taping',
+    origin: 'Blank product sourced from Bangladesh, Nicaragua, Honduras, or Dominican Republic',
+    tags: 'dark fantasy shirt, gothic graphic tee, dragon streetwear, unisex cotton t-shirt, dragonthornart'
+  },
+  'gildan-18500': {
+    name: 'Gildan 18500 Heavy Blend Hoodie',
+    provider: 'Printful',
+    material: '50% pre-shrunk cotton, 50% polyester (8.0 oz/yd²), double-lined hood',
+    origin: 'Blank product sourced from Bangladesh, Nicaragua, Honduras, or El Salvador',
+    tags: 'dark fantasy hoodie, gothic pullover, graphic sweatshirt, streetwear hoodie, dragonthornart'
+  }
+};
+
+app.get('/auth', (req, res) => {
+  const shop = req.query.shop;
+  if (!shop) return res.status(400).send('Missing shop parameter.');
+  const scopes = 'write_products,read_products,write_orders,read_orders';
+  const redirectUri = `${process.env.HOST}/auth/callback`;
+  res.redirect(`https://${shop}/admin/oauth/authorize?client_id=${process.env.SHOPIFY_API_KEY}&scope=${scopes}&redirect_uri=${redirectUri}`);
+});
+
+app.get('/auth/callback', async (req, res) => {
+  const { shop, code } = req.query;
+  if (!shop || !code) return res.status(400).send('Missing shop or code.');
+  try {
+    const tokenRes = await axios.post(`https://${shop}/admin/oauth/access_token`, {
+      client_id: process.env.SHOPIFY_API_KEY,
+      client_secret: process.env.SHOPIFY_API_SECRET,
+      code
+    });
+    shopSessions[shop] = tokenRes.data.access_token;
+    res.redirect(`/?shop=${shop}&installed=true`);
+  } catch (err) {
+    res.status(500).send('Shopify OAuth Error: ' + err.message);
+  }
+});
+
+app.get('/', async (req, res) => {
+  const shop = req.query.shop || '';
+  const idToken = req.query.id_token || '';
+
+  if (shop && idToken && !shopSessions[shop]) {
+    try {
+      const tokenRes = await axios.post(`https://${shop}/admin/oauth/access_token`, {
+        client_id: process.env.SHOPIFY_API_KEY,
+        client_secret: process.env.SHOPIFY_API_SECRET,
+        grant_type: 'urn:ietf:params:oauth:grant-type:token-exchange',
+        subject_token: idToken,
+        subject_token_type: 'urn:ietf:params:oauth:token-type:id_token',
+        requested_token_type: 'urn:shopify:params:oauth:token-type:offline-access-token'
+      });
+      shopSessions[shop] = tokenRes.data.access_token;
+    } catch (err) {
+      console.log('Token exchange note:', err.response?.data || err.message);
+    }
+  }
+
+  const badge = shop && shopSessions[shop]
+    ? `<div style="background:#064e3b;color:#34d399;padding:8px;border-radius:8px;font-size:12px;margin-bottom:12px;">✅ Connected to Shopify: <strong>${shop}</strong></div>`
+    : shop
+    ? `<div style="background:#1e3a8a;color:#93c5fd;padding:8px;border-radius:8px;font-size:12px;margin-bottom:12px;">🐉 Active in Store: <strong>${shop}</strong> | Cloudinary Ready</div>`
+    : `<div style="background:#1e293b;color:#94a3b8;padding:8px;border-radius:8px;font-size:12px;margin-bottom:12px;">☁️ Cloudinary Permanent Cloud Ready</div>`;
+
+  res.send(`<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>DragonThornArt Studio</title><style>body{font-family:system-ui,sans-serif;background:#0f1115;color:#f1f5f9;padding:16px;max-width:600px;margin:auto}.card{background:#181b20;border:1px solid #2d333b;border-radius:12px;padding:16px;margin-bottom:16px}h1{font-size:20px;color:#f59e0b;margin-top:0}label{display:block;font-size:13px;color:#94a3b8;margin:10px 0 4px}input,select{width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#0f1115;color:#fff;box-sizing:border-box}button{width:100%;padding:14px;background:#d97706;color:#fff;font-weight:bold;border:none;border-radius:8px;margin-top:16px;font-size:15px;cursor:pointer}</style></head><body><div class="card"><h1>🐉 DragonThornArt All-in-One Studio</h1>${badge}<form action="/publish-design" method="POST" enctype="multipart/form-data"><input type="hidden" name="shop" value="${shop}" /><label>1. Piliin ang Malinis na PNG File (4500x5400)</label><input type="file" name="designFile" accept="image/png" required /><label>2. Design Title</label><input type="text" name="title" placeholder="Hal. Crimson Wyvern Emblem" required /><label>3. Digital PNG Price (USD)</label><input type="number" step="0.01" name="digitalPrice" value="9.99" required /><label>4. Printful POD Template (Auto-Fill Material & Origin)</label><select name="podTemplate"><option value="gildan-64000">Gildan 64000 Unisex Softstyle T-Shirt</option><option value="gildan-18500">Gildan 18500 Heavy Blend Hoodie</option></select><label>5. POD Apparel Selling Price (USD)</label><input type="number" step="0.01" name="podPrice" value="24.99" required /><button type="submit">🚀 Save to Cloud, Publish to Store & Create Social Kit</button></form></div></body></html>`);
+});
+
+app.post('/publish-design', upload.single('designFile'), async (req, res) => {
+  try {
+    const { title, digitalPrice, podTemplate, podPrice, shop } = req.body;
+    const tempPath = req.file.path;
+    const wmTempPath = tempPath + '-wm.png';
+
+    const cleanUpload = await cloudinary.uploader.upload(tempPath, { folder: 'dragonthornart/clean_originals' });
+
+    const svgWatermark = Buffer.from(`<svg width="1000" height="1000"><text x="50%" y="50%" font-size="55" fill="rgba(255,255,255,0.48)" font-family="Arial" font-weight="bold" text-anchor="middle" transform="rotate(-30 500 500)">© DRAGONTHORNART PREVIEW</text></svg>`);
+    await sharp(tempPath).resize(1000, 1000, { fit: 'inside' }).composite([{ input: svgWatermark, gravity: 'center' }]).png().toFile(wmTempPath);
+
+    const wmUpload = await cloudinary.uploader.upload(wmTempPath, { folder: 'dragonthornart/watermarked_previews' });
+
+    fs.unlinkSync(tempPath);
+    fs.unlinkSync(wmTempPath);
+
+    const template = PRINTFUL_TEMPLATES[podTemplate];
+    const autoTags = `${title.toLowerCase()}, ${template.tags}, digital png download, transparent png`;
+    let shopifyStatus = '☁️ Saved permanently in Cloudinary!';
+
+    if (shop && shopSessions[shop]) {
+      const headers = { 'X-Shopify-Access-Token': shopSessions[shop], 'Content-Type': 'application/json' };
+      await axios.post(`https://${shop}/admin/api/2024-04/products.json`, {
+        product: {
+          title: `${title} - High-Res Digital PNG + Commercial License`,
+          body_html: `<p>Instant digital download of <strong>${title}</strong> (4500x5400px, 300 DPI Transparent PNG) + Commercial License PDF.</p>`,
+          vendor: 'DragonThornArt Digital',
+          product_type: 'Digital Download',
+          tags: `${autoTags}, digital-collection`,
+          images: [{ src: wmUpload.secure_url }],
+          variants: [{ price: digitalPrice, requires_shipping: false, taxable: false }]
+        }
+      }, { headers });
+
+      await axios.post(`https://${shop}/admin/api/2024-04/products.json`, {
+        product: {
+          title: `${title} - ${template.name}`,
+          body_html: `<p><strong>${title}</strong> Official Apparel.</p><ul><li><strong>Provider:</strong> ${template.provider}</li><li><strong>Material:</strong> ${template.material}</li><li><strong>Origin:</strong> ${template.origin}</li></ul>`,
+          vendor: 'DragonThornArt Apparel',
+          product_type: 'Print-On-Demand Apparel',
+          tags: `${autoTags}, pod-collection`,
+          images: [{ src: wmUpload.secure_url }],
+          variants: [{ price: podPrice, requires_shipping: true }]
+        }
+      }, { headers });
+
+      shopifyStatus = `✅ Dual-Published to Shopify Store (${shop}) under Digital & POD Collections!`;
+    }
+
+    const downloadLink = `${process.env.HOST}/license-download?title=${encodeURIComponent(title)}&asset=${encodeURIComponent(cleanUpload.secure_url)}`;
+    const shareText = encodeURIComponent(`New Dark Fantasy Release: "${title}"! Available now as Instant Digital PNG & POD Apparel! #darkfantasy #graphicdesign`);
+    const storeUrl = encodeURIComponent(shop ? `https://${shop}` : process.env.HOST);
+
