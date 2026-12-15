@@ -144,5 +144,27 @@ app.post('/publish-design', upload.single('designFile'), async (req, res) => {
 
     const downloadLink = `${process.env.HOST}/license-download?title=${encodeURIComponent(title)}&asset=${encodeURIComponent(cleanUpload.secure_url)}`;
     const shareText = encodeURIComponent(`New Dark Fantasy Release: "${title}"! Available now as Instant Digital PNG & POD Apparel! #darkfantasy #graphicdesign`);
-    const storeUrl = encodeURIComponent(shop ? `https://${shop}` : process.env.HOST);
+    const storeUrl = encodeURIComponent(shop ? `https://${shop}` : process.env.HOST);    res.send(`<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>body{font-family:system-ui,sans-serif;background:#0f1115;color:#f1f5f9;padding:16px;max-width:600px;margin:auto}.card{background:#181b20;border:1px solid #2d333b;border-radius:12px;padding:16px;margin-bottom:16px}img{width:100%;border-radius:8px;border:1px solid #334155}.btn{display:block;text-align:center;padding:12px;border-radius:8px;text-decoration:none;font-weight:bold;margin-top:8px;color:#fff}.pin{background:#E60023}.fb{background:#1877F2}.x{background:#000;border:1px solid #334155}.dl{background:#059669}</style></head><body><div class="card"><h2 style="color:#10b981;margin-top:0">🎉 Success: "${title}"</h2><p style="font-size:13px;color:#38bdf8">${shopifyStatus}</p><img src="${wmUpload.secure_url}" /><p style="font-size:12px;color:#94a3b8"><strong>Auto-Filled POD Specs:</strong> ${template.material} | ${template.origin}</p><a class="btn dl" href="${downloadLink}">📄 Preview Buyer Commercial License PDF</a></div><div class="card"><h3 style="margin-top:0">📲 1-Tap Social Media Sharing</h3><a class="btn pin" href="https://pinterest.com{storeUrl}&media=${encodeURIComponent(wmUpload.secure_url)}&description=${shareText}" target="_blank">📌 Post to Pinterest</a><a class="btn fb" href="https://facebook.com{storeUrl}&quote=${shareText}" target="_blank">📘 Share to Facebook Page</a><a class="btn x" href="https://twitter.com{shareText}&url=${storeUrl}" target="_blank">𝕏 Post to Twitter / X</a><a class="btn" style="background:#334155;margin-top:16px" href="/?shop=${shop}">⬅️ Upload Another Design</a></div></body></html>`);
+  } catch (err) {
+    res.status(500).send('Error: ' + err.message);
+  }
+});
+
+app.get('/license-download', (req, res) => {
+  const { title, asset } = req.query;
+  const doc = new PDFDocument();
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="${title || 'Design'}-Commercial-License.pdf"`);
+  doc.pipe(res);
+  doc.fontSize(22).text('OFFICIAL COMMERCIAL & PERSONAL LICENSE', { align: 'center' });
+  doc.moveDown().fontSize(12).text(`Artwork Title: ${title || 'DragonThornArt Original Design'}`);
+  doc.text(`Issued By: DragonThornArt Studio`).text(`Date Issued: ${new Date().toDateString()}`).moveDown();
+  doc.text('GRANT OF RIGHTS: Non-exclusive, worldwide, perpetual license to use the 4500x5400 PNG file for personal and commercial end-products.').moveDown();
+  doc.text('RESTRICTIONS: Reselling or redistributing the raw standalone PNG file is strictly prohibited.');
+  if (asset) doc.moveDown().fillColor('blue').text('Click here to download your Clean 4500x5400 PNG File', { link: asset, underline: true });
+  doc.end();
+});
+
+app.listen(PORT, () => console.log(`DragonThornArt App running on port ${PORT}`));
+
 
