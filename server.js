@@ -79,11 +79,10 @@ app.get('/auth/callback', async (req, res) => {
     });
     shopSessions[shop] = tokenRes.data.access_token;
     res.redirect('/?shop=' + shop + '&installed=true');
-  } catch (err) {
+      } catch (err) {
     res.status(500).send('Shopify OAuth Error: ' + JSON.stringify(err.response?.data || err.message));
-  
+  }
 });
-
 
 app.get('/', async (req, res) => {
   const shop = req.query.shop || '';
