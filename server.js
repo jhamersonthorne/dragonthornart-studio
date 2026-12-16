@@ -71,17 +71,19 @@ app.get('/auth/callback', async (req, res) => {
   const { shop, code } = req.query;
   if (!shop || !code) return res.status(400).send('Missing shop or code.');
   try {
-        const tokenRes = await axios.post('https://' + shop + '/admin/oauth/access_token', {
+    const tokenRes = await axios.post('https://' + shop + '/admin/oauth/access_token', {
       client_id: process.env.SHOPIFY_API_KEY,
       client_secret: process.env.SHOPIFY_API_SECRET,
-      code,
+      code: code,
       expiring: 1
     });
     shopSessions[shop] = tokenRes.data.access_token;
     res.redirect('/?shop=' + shop + '&installed=true');
-
-  }
+  } catch (err) {
+    res.status(500).send('Shopify OAuth Error: ' + JSON.stringify(err.response?.data || err.message));
+  
 });
+
 
 app.get('/', async (req, res) => {
   const shop = req.query.shop || '';
