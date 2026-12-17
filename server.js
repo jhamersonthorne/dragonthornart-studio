@@ -72,6 +72,14 @@ app.get('/support', (req, res) => {
     </html>
   `);
 });
+app.get('/license', async (req, res) => {
+  const title = req.query.title || 'DragonThornArt Artwork';
+  const pdfBuffer = await generateCommercialLicensePDF(title);
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `inline; filename="${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-license.pdf"`);
+  res.send(pdfBuffer);
+});
+
 
 // --- 2. SHOPIFY MANDATORY GDPR WEBHOOKS ---
 function verifyShopifyWebhook(req, res, next) {
@@ -368,15 +376,31 @@ app.get('/', (req, res) => {
       const formData = new FormData(e.target);
       try {
         const res = await fetch('/api/publish', { method: 'POST', body: formData });
-        const data = await res.json();
-        if (data.success) {
-          status.innerHTML = '<div style="padding:12px; background:#065f46; border-radius:8px;">' +
-            '✅ <strong>Published!</strong><br/>' +
-            'Product ID: ' + data.productId + '<br/>' +
-            'Online Store Status: ' + data.publishedStatus + '<br/>' +
-            '<a href="' + data.licenseUrl + '" target="_blank" style="color:#6ee7b7;">📄 View Commercial License PDF</a>' +
-            '</div>';
-        } else {
+        const data = await res.json()
+                            if (data.success) {
+          const shareCaption = '🐉 NEW RELEASE: ' + data.title + ' by DragonThornArt! 4500x5400 px 300 DPI PNG + Commercial License included. Get it here: ' + data.productUrl + ' #DragonArt #GraphicDesign #StreetwearDesign #PrintOnDemand #DigitalArt';
+          const pinUrl = 'https://pinterest.com' + '/' + ['pin', 'create', 'button'].join('/') + '?url=' + encodeURIComponent(data.productUrl) + '&media=' + encodeURIComponent(data.watermarkedPreview) + '&description=' + encodeURIComponent(shareCaption);
+          const xUrl = 'https://twitter.com' + '/' + ['intent', 'tweet'].join('/') + '?text=' + encodeURIComponent(shareCaption);
+          const fbUrl = 'https://facebook.com' + '/' + ['sharer', 'sharer.php'].join('/') + '?u=' + encodeURIComponent(data.productUrl)
+
+
+          status.innerHTML = '<div style="padding:14px; background:#065f46; border-radius:10px; line-height:1.6;">' +
+            '✅ <strong>Published Live on Shopify!</strong><br/>' +
+            '<a href="' + data.productUrl + '" target="_blank" style="color:#38bdf8; font-weight:bold;">🛍️ View Live Product Page</a> • ' +
+            '<a href="' + data.licenseUrl + '" target="_blank" style="color:#6ee7b7; font-weight:bold;">📄 View Commercial License PDF</a>' +
+            '<div style="margin-top:12px; padding-top:10px; border-top:1px solid #047857;">' +
+              '<strong>📣 Share to Social Media:</strong><br/>' +
+              '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">' +
+                '<a href="' + pinUrl + '" target="_blank" style="background:#e60023; color:#fff; text-align:center; padding:8px; border-radius:6px; text-decoration:none; font-weight:bold;">📌 Pin to Pinterest</a>' +
+                '<a href="' + xUrl + '" target="_blank" style="background:#000000; color:#fff; text-align:center; padding:8px; border-radius:6px; text-decoration:none; font-weight:bold;">𝕏 Post to X</a>' +
+                '<a href="' + fbUrl + '" target="_blank" style="background:#1877f2; color:#fff; text-align:center; padding:8px; border-radius:6px; text-decoration:none; font-weight:bold;">📘 Share Facebook</a>' +
+                '<a href="' + data.watermarkedPreview + '" download="' + data.slug + '-preview.jpg" target="_blank" style="background:#0284c7; color:#fff; text-align:center; padding:8px; border-radius:6px; text-decoration:none; font-weight:bold;">⬇️ Save Image (TikTok)</a>' +
+              '</div>' +
+              '<button type="button" onclick="navigator.clipboard.writeText(decodeURIComponent(\'' + encodeURIComponent(shareCaption) + '\')); this.textContent=\'✅ Caption Copied for TikTok!\';" style="margin-top:8px; padding:8px; background:#0f172a; border:1px solid #38bdf8; font-size:0.85rem;">📋 Copy Caption & Hashtags (TikTok / IG)</button>' +
+            '</div>' +
+          '</div>';
+        }
+ } else {
           status.innerHTML = '<div style="padding:12px; background:#7f1d1d; border-radius:8px;">❌ Error: ' + JSON.stringify(data.error) + '</div>';
         }
       } catch (err) {
@@ -527,13 +551,18 @@ app.post('/api/publish', upload.single('artwork'), async (req, res) => {
       }
     }
 
-    res.json({
+        res.json({
       success: true,
-      productId,
+      title,
+      slug: cleanSlug,
+          productUrl: 'https://' + 'thorneofdragon.myshopify.com' + '/' + ['products', cleanSlug].join('/'),
+
+
       publishedStatus,
-      licenseUrl: pdfUpload.secure_url,
+      licenseUrl: HOST + '/license?title=' + encodeURIComponent(title),
       watermarkedPreview,
     });
+    
   } catch (err) {
     console.error('Publish Error:', err);
     res.status(500).json({ success: false, error: err.message });
