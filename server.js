@@ -232,3 +232,227 @@ function buildMockupAndWatermarkUrls(publicId, watermarkText = 'DRAGONTHORNART')
       label: 'Hoodie Streetwear Preview',
       url: cloudinary.url(publicId, {
         transformation: [
+          { width: 600, height: 720, crop: 'fit' },
+          { background: '#27272a', width: 1200, height: 1200, crop: 'pad' },
+          { overlay: { font_family: 'Arial', font_size: 28, text: `${watermarkText} • HOODIE PRINT` }, gravity: 'south', y: 40, color: '#d4d4d8' },
+          { quality: 'auto', fetch_format: 'jpg' }
+        ]
+      })
+    },
+    {
+      label: 'Ceramic Mug Preview',
+      url: cloudinary.url(publicId, {
+        transformation: [
+          { width: 550, height: 550, crop: 'fit' },
+          { background: '#f4f4f5', width: 1200, height: 1200, crop: 'pad' },
+          { overlay: { font_family: 'Arial', font_size: 28, text: `${watermarkText} • MUG WRAP` }, gravity: 'south', y: 40, color: '#3f3f46' },
+          { quality: 'auto', fetch_format: 'jpg' }
+        ]
+      })
+    },
+    {
+      label: 'Cap Emblem Preview',
+      url: cloudinary.url(publicId, {
+        transformation: [
+          { width: 480, height: 480, crop: 'fit' },
+          { background: '#09090b', width: 1200, height: 1200, crop: 'pad' },
+          { overlay: { font_family: 'Arial', font_size: 28, text: `${watermarkText} • CAP EMBLEM` }, gravity: 'south', y: 40, color: '#e4e4e7' },
+          { quality: 'auto', fetch_format: 'jpg' }
+        ]
+      })
+    }
+  ];
+
+  return { watermarkedPreview, mockups };
+}
+
+async function shopifyGraphQL(shop, accessToken, query, variables = {}) {
+  const response = await fetch(`https://${shop}/admin/api/2025-01/graphql.json`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Shopify-Access-Token': accessToken,
+    },
+    body: JSON.stringify({ query, variables }),
+  });
+  return response.json();
+}
+
+// --- 5. MAIN DASHBOARD UI (MOBILE-FIRST) ---
+app.get('/', (req, res) => {
+  const shop = req.query.shop || '';
+  const isConnected = Boolean(shop && shopTokens.has(shop));
+
+  res.send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DragonThornArt Studio v5.0</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
+    .card { max-width: 540px; margin: 0 auto; background: #1e293b; padding: 20px; border-radius: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+    h1 { font-size: 1.4rem; margin-top: 0; color: #38bdf8; }
+    label { display: block; margin-top: 14px; font-weight: 600; font-size: 0.9rem; color: #cbd5e1; }
+    input, select { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 6px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 1rem; }
+    button { width: 100%; margin-top: 20px; padding: 14px; border: none; border-radius: 8px; background: #0284c7; color: #fff; font-weight: bold; font-size: 1rem; cursor: pointer; }
+    button:hover { background: #0369a1; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: bold; margin-bottom: 12px; }
+    .connected { background: #065f46; color: #6ee7b7; }
+    .disconnected { background: #7f1d1d; color: #fca5a5; }
+    .links { text-align: center; margin-top: 16px; font-size: 0.8rem; }
+    .links a { color: #94a3b8; margin: 0 8px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🐉 DragonThornArt Studio v5.0</h1>
+    ${isConnected
+      ? `<div class="badge connected">● Connected: ${shop}</div>`
+      : `<div class="badge disconnected">● Not Connected</div>
+         <form action="/auth" method="GET">
+           <label>Shopify Store Domain</label>
+           <input type="text" name="shop" placeholder="https://myshopify.com" required />
+           <button type="submit">Connect Shopify Store</button>
+         </form>`
+    }
+
+    <form id="publishForm" enctype="multipart/form-data">
+      <input type="hidden" name="shop" value="${shop}" />
+      <label>Design Title</label>
+      <input type="text" name="title" placeholder="e.g. Cyber Dragon Graphic" required />
+
+      <label>Product Type & Auto-Pricing Tier</label>
+      <select name="productType" id="productType" onchange="updateAutoPrice()">
+        <option value="digital_png" data-price="12.00">Digital Download PNG + License ($12.00)</option>
+        <option value="tshirt" data-price="24.99">POD Graphic T-Shirt ($24.99)</option>
+        <option value="hoodie" data-price="44.99">POD Streetwear Hoodie ($44.99)</option>
+        <option value="mug" data-price="16.99">POD Ceramic Mug ($16.99)</option>
+        <option value="cap" data-price="22.99">POD Sunwashed Cap ($22.99)</option>
+        <option value="full_bundle" data-price="29.99">Complete Design + POD Mockup Bundle ($29.99)</option>
+      </select>
+
+      <label>Price (Auto-Filled, Editable)</label>
+      <input type="number" step="0.01" name="price" id="priceInput" value="12.00" required />
+
+      <label>Upload High-Res PNG (4500x5400 px)</label>
+      <input type="file" name="artwork" accept="image/png,image/jpeg" required />
+
+      <label>Tags (Comma-separated)</label>
+      <input type="text" name="tags" value="DragonThornArt, Digital PNG, POD" />
+
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+        <input type="checkbox" name="autoPublish" value="true" checked style="width:auto; margin:0;" />
+        Auto-Publish immediately to Online Store
+      </label>
+
+      <button type="submit" id="submitBtn">🚀 Generate Mockups, License & Publish</button>
+    </form>
+
+    <div id="status" style="margin-top:16px; font-size:0.9rem; word-break:break-word;"></div>
+
+    <div class="links">
+      <a href="/privacy" target="_blank">Privacy Policy</a> •
+      <a href="/support" target="_blank">Support</a>
+    </div>
+  </div>
+
+  <script>
+    function updateAutoPrice() {
+      const select = document.getElementById('productType');
+      const price = select.options[select.selectedIndex].getAttribute('data-price');
+      document.getElementById('priceInput').value = price;
+    }
+
+    document.getElementById('publishForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const status = document.getElementById('status');
+      btn.disabled = true;
+      btn.textContent = '⏳ Uploading & Publishing...';
+      status.textContent = '';
+
+      const formData = new FormData(e.target);
+      try {
+        const res = await fetch('/api/publish', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (data.success) {
+          status.innerHTML = '<div style="padding:12px; background:#065f46; border-radius:8px;">' +
+            '✅ <strong>Published!</strong><br/>' +
+            'Product ID: ' + data.productId + '<br/>' +
+            'Online Store Status: ' + data.publishedStatus + '<br/>' +
+            '<a href="' + data.licenseUrl + '" target="_blank" style="color:#6ee7b7;">📄 View Commercial License PDF</a>' +
+            '</div>';
+        } else {
+          status.innerHTML = '<div style="padding:12px; background:#7f1d1d; border-radius:8px;">❌ Error: ' + JSON.stringify(data.error) + '</div>';
+        }
+      } catch (err) {
+        status.innerHTML = '<div style="padding:12px; background:#7f1d1d; border-radius:8px;">❌ Network Error: ' + err.message + '</div>';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🚀 Generate Mockups, License & Publish';
+      }
+    });
+  </script>
+</body>
+</html>`);
+});
+
+// --- 6. ONE-CLICK PUBLISH ENDPOINT ---
+app.post('/api/publish', upload.single('artwork'), async (req, res) => {
+  try {
+    const { shop, title, productType, price, tags, autoPublish } = req.body;
+    if (!shop || !shopTokens.has(shop)) {
+      return res.status(401).json({ success: false, error: 'Store not connected. Please connect your Shopify store first.' });
+    }
+    if (!req.file) {
+      return res.status(400).json({ success: false, error: 'Please upload a PNG artwork file.' });
+    }
+
+    const accessToken = shopTokens.get(shop);
+    const cleanSlug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+    // A. Upload Original File to Cloudinary
+    const artUpload = await uploadBufferToCloudinary(req.file.buffer, {
+      folder: 'dragonthornart/originals',
+      public_id: `${cleanSlug}-${Date.now()}`,
+      resource_type: 'image',
+    });
+
+    // B. Generate & Upload Commercial License PDF to Cloudinary
+    const pdfBuffer = await generateCommercialLicensePDF(title);
+    const pdfUpload = await uploadBufferToCloudinary(pdfBuffer, {
+      folder: 'dragonthornart/licenses',
+      public_id: `${cleanSlug}-license-${Date.now()}`,
+      resource_type: 'raw',
+      format: 'pdf',
+    });
+
+    // C. Build Tiled Watermark + Built-in Mockup URLs
+    const { watermarkedPreview, mockups } = buildMockupAndWatermarkUrls(artUpload.public_id);
+
+    const mediaInputs = [
+      { originalSource: watermarkedPreview, alt: `${title} - Watermarked Preview`, mediaContentType: 'IMAGE' },
+      ...mockups.map(m => ({
+        originalSource: m.url,
+        alt: `${title} - ${m.label}`,
+        mediaContentType: 'IMAGE',
+      })),
+    ];
+
+    const isDigital = productType === 'digital_png' || productType === 'full_bundle';
+    const descriptionHtml = `
+      <p><strong>${title}</strong> by <strong>DragonThornArt</strong>.</p>
+      <ul>
+        <li><strong>High-Resolution Artwork:</strong> 4500 x 5400 px (300 DPI) Transparent PNG</li>
+        <li><strong>Commercial License Included:</strong> Print and sell on physical merchandise</li>
+        <li><strong>Watermarked Gallery:</strong> Previews include T-Shirt, Hoodie, Mug, and Cap mockups</li>
+      </ul>
+    `;
+
+    // D. Create Product via Shopify GraphQL productCreate
+    const createProductMutation = `
+      mutation productCreate($input: ProductInput!, $media: [CreateMediaInput!]) {
+        productCreate(input: $input, media: $media) {
+          product {
+            id
