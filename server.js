@@ -358,11 +358,17 @@ app.get('/', (req, res) => {
     </div>
   </div>
 
-  <script>
+    <script>
     function updateAutoPrice() {
       const select = document.getElementById('productType');
       const price = select.options[select.selectedIndex].getAttribute('data-price');
       document.getElementById('priceInput').value = price;
+    }
+
+    function copyTikTokCaption(btn) {
+      const text = btn.getAttribute('data-caption');
+      navigator.clipboard.writeText(text);
+      btn.textContent = '✅ Caption Copied for TikTok!';
     }
 
     document.getElementById('publishForm').addEventListener('submit', async (e) => {
@@ -376,16 +382,16 @@ app.get('/', (req, res) => {
       const formData = new FormData(e.target);
       try {
         const res = await fetch('/api/publish', { method: 'POST', body: formData });
-        const data = await res.json()
-                            if (data.success) {
-          const shareCaption = '🐉 NEW RELEASE: ' + data.title + ' by DragonThornArt! 4500x5400 px 300 DPI PNG + Commercial License included. Get it here: ' + data.productUrl + ' #DragonArt #GraphicDesign #StreetwearDesign #PrintOnDemand #DigitalArt';
-          const pinUrl = 'https://pinterest.com' + '/' + ['pin', 'create', 'button'].join('/') + '?url=' + encodeURIComponent(data.productUrl) + '&media=' + encodeURIComponent(data.watermarkedPreview) + '&description=' + encodeURIComponent(shareCaption);
-          const xUrl = 'https://twitter.com' + '/' + ['intent', 'tweet'].join('/') + '?text=' + encodeURIComponent(shareCaption);
-          const fbUrl = 'https://facebook.com' + '/' + ['sharer', 'sharer.php'].join('/') + '?u=' + encodeURIComponent(data.productUrl)
+        const data = await res.json();
+        if (data.success) {
+          const caption = '🐉 NEW RELEASE: ' + data.title + ' by DragonThornArt! 4500x5400 px 300 DPI PNG + Commercial License included. Get it here: ' + data.productUrl + ' #DragonArt #GraphicDesign #StreetwearDesign #PrintOnDemand #DigitalArt';
+          const pinUrl = 'https://pinterest.com' + '/' + ['pin', 'create', 'button'].join('/') + '?url=' + encodeURIComponent(data.productUrl) + '&media=' + encodeURIComponent(data.watermarkedPreview) + '&description=' + encodeURIComponent(caption);
+          const xUrl = 'https://twitter.com' + '/' + ['intent', 'tweet'].join('/') + '?text=' + encodeURIComponent(caption);
+          const fbUrl = 'https://facebook.com' + '/' + ['sharer', 'sharer.php'].join('/') + '?u=' + encodeURIComponent(data.productUrl);
 
-
-          status.innerHTML = '<div style="padding:14px; background:#065f46; border-radius:10px; line-height:1.6;">' +
-            '✅ <strong>Published Live on Shopify!</strong><br/>' +
+          const box = document.createElement('div');
+          box.style.cssText = 'padding:14px; background:#065f46; border-radius:10px; line-height:1.6;';
+          box.innerHTML = '✅ <strong>Published Live on Shopify!</strong><br/>' +
             '<a href="' + data.productUrl + '" target="_blank" style="color:#38bdf8; font-weight:bold;">🛍️ View Live Product Page</a> • ' +
             '<a href="' + data.licenseUrl + '" target="_blank" style="color:#6ee7b7; font-weight:bold;">📄 View Commercial License PDF</a>' +
             '<div style="margin-top:12px; padding-top:10px; border-top:1px solid #047857;">' +
@@ -396,11 +402,11 @@ app.get('/', (req, res) => {
                 '<a href="' + fbUrl + '" target="_blank" style="background:#1877f2; color:#fff; text-align:center; padding:8px; border-radius:6px; text-decoration:none; font-weight:bold;">📘 Share Facebook</a>' +
                 '<a href="' + data.watermarkedPreview + '" download="' + data.slug + '-preview.jpg" target="_blank" style="background:#0284c7; color:#fff; text-align:center; padding:8px; border-radius:6px; text-decoration:none; font-weight:bold;">⬇️ Save Image (TikTok)</a>' +
               '</div>' +
-              '<button type="button" onclick="navigator.clipboard.writeText(decodeURIComponent(\'' + encodeURIComponent(shareCaption) + '\')); this.textContent=\'✅ Caption Copied for TikTok!\';" style="margin-top:8px; padding:8px; background:#0f172a; border:1px solid #38bdf8; font-size:0.85rem;">📋 Copy Caption & Hashtags (TikTok / IG)</button>' +
-            '</div>' +
-          '</div>';
-        }
- } else {
+              '<button type="button" id="copyCapBtn" onclick="copyTikTokCaption(this)" style="margin-top:8px; padding:8px; background:#0f172a; border:1px solid #38bdf8; font-size:0.85rem;">📋 Copy Caption & Hashtags (TikTok / IG)</button>' +
+            '</div>';
+          status.appendChild(box);
+          document.getElementById('copyCapBtn').setAttribute('data-caption', caption);
+        } else {
           status.innerHTML = '<div style="padding:12px; background:#7f1d1d; border-radius:8px;">❌ Error: ' + JSON.stringify(data.error) + '</div>';
         }
       } catch (err) {
@@ -412,6 +418,7 @@ app.get('/', (req, res) => {
     });
   </script>
 </body>
+
 </html>`);
 });
 
