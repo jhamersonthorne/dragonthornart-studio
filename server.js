@@ -231,7 +231,56 @@ function buildMockupAndWatermarkUrls(publicId, watermarkText = 'DRAGONTHORNART')
           { quality: 'auto', fetch_format: 'jpg' }
         ]
       })
+    },    {
+      label: 'Ceramic Mug Preview',
+      url: cloudinary.url(publicId, {
+        transformation: [
+          { width: 550, height: 550, crop: 'fit' },
+          { background: '#f4f4f5', width: 1200, height: 1200, crop: 'pad' },
+          { overlay: { font_family: 'Arial', font_size: 28, text: `${watermarkText} • MUG WRAP` }, gravity: 'south', y: 40, color: '#3f3f46' },
+          { quality: 'auto', fetch_format: 'jpg' }
+        ]
+      })
     },
+    {
+      label: 'Cap Emblem Preview',
+      url: cloudinary.url(publicId, {
+        transformation: [
+          { width: 480, height: 480, crop: 'fit' },
+          { background: '#09090b', width: 1200, height: 1200, crop: 'pad' },
+          { overlay: { font_family: 'Arial', font_size: 28, text: `${watermarkText} • CAP EMBLEM` }, gravity: 'south', y: 40, color: '#e4e4e7' },
+          { quality: 'auto', fetch_format: 'jpg' }
+        ]
+      })
+    }
+  ];
+
+  return { watermarkedPreview, mockups };
+}
+
+async function shopifyGraphQL(shop, accessToken, query, variables = {}) {
+  const response = await fetch(`https://${shop}/admin/api/2025-01/graphql.json`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Shopify-Access-Token': accessToken,
+    },
+    body: JSON.stringify({ query, variables }),
+  });
+  return response.json();
+}
+
+// --- 5. MAIN DASHBOARD UI (MOBILE-FIRST) ---
+app.get('/', (req, res) => {
+  const shop = req.query.shop || '';
+  const isConnected = Boolean(shop && shopTokens.has(shop));
+
+  res.send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
   <title>DragonThornArt Studio v5.0</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
