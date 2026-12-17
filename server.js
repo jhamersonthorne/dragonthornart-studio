@@ -318,7 +318,8 @@ app.get('/', (req, res) => {
          </form>`
     }
 
-    <form id="publishForm" enctype="multipart/form-data">
+    <div id="publishForm">
+
       <input type="hidden" name="shop" value="${shop}" />
       <label>Design Title</label>
       <input type="text" name="title" placeholder="e.g. Cyber Dragon Graphic" required />
@@ -347,8 +348,9 @@ app.get('/', (req, res) => {
         Auto-Publish immediately to Online Store
       </label>
 
-      <button type="submit" id="submitBtn">🚀 Generate Mockups, License & Publish</button>
-    </form>
+         <button type="button" id="submitBtn" onclick="submitDesign()">🚀 Generate Mockups, License & Publish</button>
+ </div>
+
 
     <div id="status" style="margin-top:16px; font-size:0.9rem; word-break:break-word;"></div>
 
@@ -371,15 +373,27 @@ app.get('/', (req, res) => {
       btn.textContent = '✅ Caption Copied for TikTok!';
     }
 
-    document.getElementById('publishForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
+     async function submitDesign() {
       const btn = document.getElementById('submitBtn');
       const status = document.getElementById('status');
+      const fileInput = document.querySelector('input[name="artwork"]');
+      const titleInput = document.querySelector('input[name="title"]');
+
+      if (!titleInput.value.trim()) { alert('Please enter a Design Title.'); return; }
+      if (!fileInput.files[0]) { alert('Please choose a PNG file.'); return; }
+
       btn.disabled = true;
       btn.textContent = '⏳ Uploading & Publishing...';
       status.textContent = '';
 
-            const formData = new FormData(e.target);
+      const formData = new FormData();
+      formData.append('shop', document.querySelector('input[name="shop"]').value);
+      formData.append('title', titleInput.value.trim());
+      formData.append('productType', document.getElementById('productType').value);
+      formData.append('price', document.getElementById('priceInput').value);
+      formData.append('tags', document.querySelector('input[name="tags"]').value);
+      formData.append('autoPublish', document.querySelector('input[name="autoPublish"]').checked ? 'true' : 'false');
+   const formData = new FormData(e.target);
       const rawFile = formData.get('artwork');
                   if (rawFile && rawFile.size > 9500000) {
         btn.textContent = '⏳ Optimizing Large PNG...';
