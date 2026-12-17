@@ -381,22 +381,26 @@ app.get('/', (req, res) => {
 
             const formData = new FormData(e.target);
       const rawFile = formData.get('artwork');
-      if (rawFile && rawFile.size > 9500000) {
+            if (rawFile && rawFile.size > 9500000) {
         btn.textContent = '⏳ Preparing Large Artwork...';
         const bmp = await createImageBitmap(rawFile);
         const canvas = document.createElement('canvas');
-        canvas.width = bmp.width;
-        canvas.height = bmp.height;
-        canvas.getContext('2d').drawImage(bmp, 0, 0);
-        let optBlob = await new Promise(r => canvas.toBlob(r, 'image/png'));
-        if (optBlob.size > 9500000) {
-          canvas.width = Math.round(bmp.width * 0.85);
-          canvas.height = Math.round(bmp.height * 0.85);
-          canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+        let scale = 1.0;
+        let optBlob = rawFile;
+
+        while (optBlob.size > 9500000 && scale > 0.3) {
+          canvas.width = Math.round(bmp.width * scale);
+          canvas.height = Math.round(bmp.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
           optBlob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+          scale -= 0.15;
         }
         formData.set('artwork', optBlob, rawFile.name);
         btn.textContent = '⏳ Uploading & Publishing...';
+      }
+
       }
 
       try {
