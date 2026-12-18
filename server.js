@@ -23,7 +23,8 @@ cloudinary.config({
   secure: true
 });
 
-let customAppIcon = process.env.APP_ICON_URL || 'https://cloudinary.com';
+let customAppIcon = process.env.APP_ICON_URL || 'data:image/svg+xml,%3Csvg xmlns="http://w3.org" viewBox="0 0 512 512"%3E%3Crect width="512" height="512" rx="90" fill="%239b111e"/%3E%3Ctext x="50%25" y="55%25" font-size="240" text-anchor="middle" dominant-baseline="middle"%3E%F0%9F%90%89%3C/text%3E%3C/svg%3E';
+
 
 function buildStudioUrls(publicId) {
   const wmText = encodeURIComponent(process.env.WATERMARK_TEXT || '© 2026 Thorne of Dragon | DragonThornArt');
@@ -236,22 +237,25 @@ app.get('/', (req, res) => {
     '<select id="dMode" onchange="updateDemo()"><option value="watermark">Tiled Copyright Watermark</option><option value="tshirt">Dark POD T-Shirt Mockup</option><option value="hoodie">Crimson Hoodie Mockup</option></select></div>',
     '</div>',
     '<div id="demoBox" style="margin-top:1rem;background:#0c0c0f;border:1px dashed var(--glow);padding:1rem;border-radius:10px;text-align:center;"></div>',
-    '<div class="grid" style="margin-top:0.8rem;">',
-    '<button class="btn-sub" onclick="window.open(\'https://google.com\')">📂 Open Google Drive Assets</button>',
-    '<button class="btn-sub" onclick="shareApp()">🔗 Share Studio Demo Link</button>',
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:0.8rem;">',
+    '<button class="btn-sub" style="flex:1;min-width:130px;" onclick="window.open(\'https://google.com\')">📂 Google Drive</button>',
+    '<button class="btn-sub" style="flex:1;min-width:110px;" onclick="shareSocial(\'fb\')">📘 Facebook</button>',
+    '<button class="btn-sub" style="flex:1;min-width:110px;" onclick="shareSocial(\'pin\')">📌 Pinterest</button>',
+    '<button class="btn-sub" style="flex:1;min-width:110px;" onclick="shareSocial(\'wa\')">💬 WhatsApp</button>',
+    '<button class="btn-sub" style="flex:1;min-width:110px;" onclick="shareApp()">🔗 Copy / Share</button>',
     '</div></div></div>',
 
     '<div id="tab-studio" class="section"><div class="panel">',
     '<h2>Upload PNG, Auto-Watermark &amp; Shopify Sync</h2>',
     '<form id="upForm">',
-    '<div style="margin-bottom:0.7rem;"><label style="font-size:0.8rem;color:var(--muted);">1. Select PNG File (Auto-reads filename)</label><input type="file" id="artFile" name="artwork" accept="image/*" required /></div>',
+    '<div style="margin-bottom:0.7rem;"><label style="font-size:0.8rem;color:var(--muted);">1. Select PNG File (Auto-reads filename &amp; description)</label><input type="file" id="artFile" name="artwork" accept="image/*" required /></div>',
     '<div class="grid">',
     '<div><label style="font-size:0.8rem;color:var(--muted);">2. Artwork Title (Auto-filled)</label><input type="text" id="artTitle" name="title" placeholder="Auto-fills from filename..." required /></div>',
-    '<div><label style="font-size:0.8rem;color:var(--muted);">Category</label><select name="category"><option value="Single PNG">Single PNG ($7.99)</option><option value="Bundle">Creator Bundle ($14.99)</option><option value="POD Merch">POD Apparel</option></select></div>',
-    '<div><label style="font-size:0.8rem;color:var(--muted);">Price (USD)</label><input type="number" step="0.01" name="price" placeholder="7.99" /></div>',
+    '<div><label style="font-size:0.8rem;color:var(--muted);">Category</label><select id="artCat" name="category" onchange="autoFillDesc()"><option value="Single PNG">Single PNG ($7.99)</option><option value="Bundle">Creator Bundle ($14.99)</option><option value="POD Merch">POD Apparel</option></select></div>',
+    '<div><label style="font-size:0.8rem;color:var(--muted);">Price (USD)</label><input type="number" step="0.01" name="price" placeholder="7.99" value="7.99" /></div>',
     '</div>',
-    '<div style="margin-top:0.7rem;"><textarea name="description" rows="2" placeholder="Shopify description..."></textarea></div>',
-    '<label style="display:flex;align-items:center;gap:8px;margin-top:0.7rem;font-size:0.84rem;color:var(--muted);"><input type="checkbox" name="syncShopify" value="true" style="width:auto;" /> Auto-publish to Shopify Store + Mockups</label>',
+    '<div style="margin-top:0.7rem;"><label style="font-size:0.8rem;color:var(--muted);">3. Shopify Description (Auto-generated)</label><textarea id="artDesc" name="description" rows="3" placeholder="Auto-generates when you select a file..."></textarea></div>',
+    '<label style="display:flex;align-items:center;gap:8px;margin-top:0.7rem;font-size:0.84rem;color:var(--muted);"><input type="checkbox" name="syncShopify" value="true" checked style="width:auto;" /> Auto-publish to Shopify Store + Mockups</label>',
     '<button type="submit" class="btn" id="upBtn">Process Artwork &amp; Sync</button>',
     '<div id="upStatus" style="margin-top:0.7rem;font-size:0.85rem;color:#ffb3ba;"></div>',
     '</form></div></div>',
@@ -293,8 +297,11 @@ app.get('/', (req, res) => {
     '<script>',
     'if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js");}',
     'function openTab(id,btn){document.querySelectorAll(".section").forEach(function(s){s.classList.remove("active");});document.querySelectorAll(".tab-btn").forEach(function(b){b.classList.remove("active");});document.getElementById("tab-"+id).classList.add("active");btn.classList.add("active");if(id==="gallery")loadGal();if(id==="dev")loadIp();}',
-    'document.getElementById("artFile").addEventListener("change",function(e){if(e.target.files&&e.target.files[0]){var name=e.target.files[0].name.replace(/\\.[^/.]+$/,"").replace(/[_-]+/g," ");document.getElementById("artTitle").value=name;}});',
-    'function updateDemo(){var p=document.getElementById("dPreset").value;var m=document.getElementById("dMode").value;var bg=m==="tshirt"?"#111116":(m==="hoodie"?"#24080d":"#16080b");var badge=m==="tshirt"?"👕 POD T-SHIRT MOCKUP (4500x5400)":(m==="hoodie"?"🧥 CRIMSON HOODIE MOCKUP":"🛡️ TILED WATERMARK PROTECTION");document.getElementById("demoBox").innerHTML="<div style=\'background:"+bg+";border:1px solid #dc143c;border-radius:10px;padding:1.2rem;margin-bottom:0.6rem;\'><div style=\'font-size:2.4rem;\'>🐉</div><div style=\'color:#dc143c;font-weight:800;font-size:1.05rem;margin-top:4px;\'>"+p+"</div><div style=\'color:#ffb3ba;font-size:0.78rem;margin-top:4px;\'>"+badge+"</div><div style=\'color:#9a9aa6;font-size:0.72rem;margin-top:6px;\'>© 2026 Thorne of Dragon • 300 DPI Transparent PNG</div></div><p style=\'font-size:0.8rem;color:#9a9aa6;\'>Auto-Price: $7.99 • Digital Download + Commercial License Included</p>";}',
+    'function autoFillDesc(){var t=document.getElementById("artTitle").value||"Thorne of Dragon Emblem";var c=document.getElementById("artCat").value;document.getElementById("artDesc").value=t+" — Official "+c+" by Thorne of Dragon / DragonThornArt. Includes High-Resolution 300 DPI (4500x5400 px) Transparent PNG + Non-Exclusive Commercial & POD License.";}',
+    'document.getElementById("artFile").addEventListener("change",function(e){if(e.target.files&&e.target.files[0]){var name=e.target.files[0].name.replace(/\\.[^/.]+$/,"").replace(/[_-]+/g," ");document.getElementById("artTitle").value=name;autoFillDesc();}});',
+    'function updateDemo(){var p=document.getElementById("dPreset").value;var m=document.getElementById("dMode").value;var svg=m==="tshirt"?"%3Csvg xmlns=\'http://w3.org\' viewBox=\'0 0 400 320\'%3E%3Crect width=\'400\' height=\'320\' fill=\'%23111116\'/%3E%3Cpath d=\'M110 40 L150 25 L250 25 L290 40 L340 95 L300 130 L270 100 L270 290 L130 290 L130 100 L100 130 L60 95 Z\' fill=\'%231c1c24\' stroke=\'%23dc143c\' stroke-width=\'3\'/%3E%3Ctext x=\'200\' y=\'165\' font-size=\'65\' text-anchor=\'middle\'%3E%F0%9F%90%89%3C/text%3E%3Ctext x=\'200\' y=\'215\' fill=\'%23dc143c\' font-size=\'14\' font-weight=\'bold\' text-anchor=\'middle\'%3E"+encodeURIComponent(p)+"%3C/text%3E%3C/svg%3E":(m==="hoodie"?"%3Csvg xmlns=\'http://w3.org\' viewBox=\'0 0 400 320\'%3E%3Crect width=\'400\' height=\'320\' fill=\'%231a060a\'/%3E%3Cpath d=\'M110 45 L155 20 L245 20 L290 45 L345 115 L305 145 L275 110 L275 295 L125 295 L125 110 L95 145 L55 115 Z\' fill=\'%232b0a10\' stroke=\'%23ff4d6d\' stroke-width=\'3\'/%3E%3Ctext x=\'200\' y=\'170\' font-size=\'65\' text-anchor=\'middle\'%3E%F0%9F%90%89%3C/text%3E%3Ctext x=\'200\' y=\'220\' fill=\'%23ffb3ba\' font-size=\'14\' font-weight=\'bold\' text-anchor=\'middle\'%3E"+encodeURIComponent(p)+"%3C/text%3E%3C/svg%3E":"%3Csvg xmlns=\'http://w3.org\' viewBox=\'0 0 400 320\'%3E%3Crect width=\'400\' height=\'320\' fill=\'%23120709\'/%3E%3Ctext x=\'200\' y=\'150\' font-size=\'80\' text-anchor=\'middle\'%3E%F0%9F%90%89%3C/text%3E%3Ctext x=\'200\' y=\'160\' fill=\'rgba(255,255,255,0.28)\' font-size=\'18\' font-weight=\'bold\' text-anchor=\'middle\' transform=\'rotate(-20 200 160)\'%3E%C2%A9 THORNE OF DRAGON WATERMARK%3C/text%3E%3Ctext x=\'200\' y=\'285\' fill=\'%23dc143c\' font-size=\'14\' font-weight=\'bold\' text-anchor=\'middle\'%3E"+encodeURIComponent(p)+" • PROTECTED%3C/text%3E%3C/svg%3E");document.getElementById("demoBox").innerHTML="<img src=\'data:image/svg+xml,"+svg+"\' style=\'width:100%;max-width:340px;border-radius:10px;border:1px solid #dc143c;\'/><p style=\'font-size:0.8rem;color:#9a9aa6;margin-top:8px;\'>Auto-Price: $7.99 • Digital Download + Commercial License Included</p>";}',
+    'function shareSocial(net){var u=encodeURIComponent(window.location.href);var t=encodeURIComponent("Check out DragonThornArt Studio v7.0 by Thorne of Dragon!");var map={fb:"https://facebook.com"+u,pin:"https://pinterest.com"+u+"&description="+t,wa:"https://whatsapp.com"+t+"%20"+u};window.open(map[net],"_blank");}',
+    'function shareApp(){if(navigator.share){navigator.share({title:"DragonThornArt Studio",url:window.location.href});}else{navigator.clipboard.writeText(window.location.href);alert("Studio link copied!");}}',
     'function shareApp(){if(navigator.share){navigator.share({title:"DragonThornArt Studio",url:window.location.href});}else{navigator.clipboard.writeText(window.location.href);alert("Studio link copied!");}}',
     'async function loadIp(){try{var r=await fetch("/api/client-info");var d=await r.json();if(d.success){document.getElementById("cIp").textContent=d.ip;document.getElementById("cUa").textContent=d.userAgent;document.getElementById("cTime").textContent=d.serverTime;}}catch(e){document.getElementById("cIp").textContent="Unavailable";}}',
     'async function loadGal(){var g=document.getElementById("galGrid");try{var r=await fetch("/api/gallery");var d=await r.json();if(!d.success||!d.items.length){g.innerHTML="<p style=\'color:#9a9aa6;\'>No artworks yet.</p>";return;}g.innerHTML=d.items.map(function(i){return "<div class=\'art-card\'><img src=\'"+i.previewUrl+"\'/><div class=\'art-body\'><h3>"+i.title+"</h3><p style=\'font-size:0.75rem;color:#9a9aa6;\'>© Thorne of Dragon</p></div></div>";}).join("");}catch(e){g.innerHTML="Error loading gallery.";}}',
@@ -307,6 +314,13 @@ app.get('/', (req, res) => {
   ].join('\n');
   res.send(html);
 });
+
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🐉 DragonThornArt Studio v7.0 running on port ${PORT}`);
+});
+
+  res.send(html);
+    });
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`🐉 DragonThornArt Studio v7.0 running on port ${PORT}`);
