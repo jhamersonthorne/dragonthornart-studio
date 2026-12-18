@@ -318,10 +318,3 @@ app.get('/', (req, res) => {
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`🐉 DragonThornArt Studio v7.0 running on port ${PORT}`);
 });
-
-  res.send(html);
-    });
-
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`🐉 DragonThornArt Studio v7.0 running on port ${PORT}`);
-});
