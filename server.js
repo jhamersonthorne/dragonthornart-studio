@@ -23,38 +23,45 @@ cloudinary.config({
   secure: true
 });
 
-let customAppIcon = process.env.APP_ICON_URL || 'data:image/svg+xml,%3Csvg xmlns="http://w3.org" viewBox="0 0 512 512"%3E%3Crect width="512" height="512" rx="90" fill="%239b111e"/%3E%3Ctext x="50%25" y="55%25" font-size="240" text-anchor="middle" dominant-baseline="middle"%3E%F0%9F%90%89%3C/text%3E%3C/svg%3E';
 
+  let customAppIcon = process.env.APP_ICON_URL || '/icon-512.png';
+
+const fallbackPngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+app.get(['/icon-192.png', '/icon-512.png'], (req, res) => {
+  if (customAppIcon && customAppIcon.startsWith('http')) return res.redirect(customAppIcon);
+  const img = Buffer.from(fallbackPngBase64, 'base64');
+  res.writeHead(200, { 'Content-Type': 'image/png', 'Content-Length': img.length });
+  res.end(img);
+});
 
 function buildStudioUrls(publicId) {
-  const wmText = encodeURIComponent(process.env.WATERMARK_TEXT || '© 2026 Thorne of Dragon | DragonThornArt');
+  const wmText = encodeURIComponent(process.env.WATERMARK_TEXT || '© TOD/DRAGONTHORNART');
   const watermarkedPreview = cloudinary.url(publicId, {
     transformation: [
       { width: 1200, height: 1200, crop: 'limit', quality: 'auto' },
-      { overlay: { font_family: 'Arial', font_size: 26, font_weight: 'bold', text: wmText }, color: '#FFFFFF', opacity: 35, flags: 'tiled', angle: -25 },
-      { overlay: { font_family: 'Arial', font_size: 30, font_weight: 'bold', text: wmText }, color: '#DC143C', opacity: 85, gravity: 'south', y: 25 }
+      { overlay: { font_family: 'Arial', font_size: 24, font_weight: 'bold', text: wmText }, color: '#FFFFFF', opacity: 32, flags: 'tiled', angle: -30 }
     ]
   });
   const mockups = {
     tshirt: cloudinary.url(publicId, {
       transformation: [
-        { width: 500, height: 600, crop: 'fit' },
-        { background: '#111115', width: 1000, height: 1000, crop: 'pad' },
-        { overlay: { font_family: 'Arial', font_size: 22, text: encodeURIComponent('POD T-SHIRT • 300 DPI') }, color: '#9A9AA6', gravity: 'south', y: 30 }
+        { width: 420, height: 480, crop: 'fit' },
+        { background: '#121215', width: 1000, height: 1200, crop: 'pad' },
+        { overlay: { font_family: 'Arial', font_size: 24, font_weight: 'bold', text: wmText }, color: '#FFFFFF', opacity: 30, flags: 'tiled', angle: -30 }
       ]
     }),
     hoodie: cloudinary.url(publicId, {
       transformation: [
-        { width: 460, height: 550, crop: 'fit' },
-        { background: '#16090c', width: 1000, height: 1000, crop: 'pad' },
-        { overlay: { font_family: 'Arial', font_size: 22, text: encodeURIComponent('POD HOODIE • 300 DPI') }, color: '#9A9AA6', gravity: 'south', y: 30 }
+        { width: 400, height: 460, crop: 'fit' },
+        { background: '#18090c', width: 1000, height: 1200, crop: 'pad' },
+        { overlay: { font_family: 'Arial', font_size: 24, font_weight: 'bold', text: wmText }, color: '#FFFFFF', opacity: 30, flags: 'tiled', angle: -30 }
       ]
     }),
     mug: cloudinary.url(publicId, {
       transformation: [
-        { width: 550, height: 450, crop: 'fit' },
+        { width: 480, height: 420, crop: 'fit' },
         { background: '#1a1a1f', width: 1000, height: 1000, crop: 'pad' },
-        { overlay: { font_family: 'Arial', font_size: 22, text: encodeURIComponent('CERAMIC MUG WRAP') }, color: '#9A9AA6', gravity: 'south', y: 30 }
+        { overlay: { font_family: 'Arial', font_size: 24, font_weight: 'bold', text: wmText }, color: '#FFFFFF', opacity: 30, flags: 'tiled', angle: -30 }
       ]
     })
   };
@@ -307,7 +314,6 @@ app.get('/', (req, res) => {
     'async function loadIp(){try{var r=await fetch("/api/client-info");var d=await r.json();if(d.success){document.getElementById("cIp").textContent=d.ip;document.getElementById("cUa").textContent=d.userAgent;document.getElementById("cTime").textContent=d.serverTime;}}catch(e){document.getElementById("cIp").textContent="Unavailable";}}',
         'async function shrinkPng(file){if(file.size<=9500000)return file;return new Promise(function(res){var img=new Image();img.onload=function(){var scale=Math.min(1,Math.sqrt(9000000/file.size));var w=Math.round(img.width*scale);var h=Math.round(img.height*scale);var c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);c.toBlob(function(b){res(new File([b],file.name,{type:"image/png"}));},"image/png",0.9);};img.src=URL.createObjectURL(file);});}document.getElementById("upForm").addEventListener("submit",async function(e){e.preventDefault();var b=document.getElementById("upBtn");var st=document.getElementById("upStatus");b.disabled=true;st.textContent="Optimizing & Uploading...";var rawFile=document.getElementById("artFile").files[0];var safeFile=await shrinkPng(rawFile);var fd=new FormData(e.target);fd.set("artwork",safeFile);if(!fd.get("syncShopify"))fd.set("syncShopify","false");try{var r=await fetch("/api/upload",{method:"POST",body:fd});var d=await r.json();st.textContent=d.success?(d.shopifyProduct?"✅ Uploaded & Published to Shopify!":"✅ Uploaded & Watermarked!"):"❌ "+d.error;if(d.success)e.target.reset();}catch(err){st.textContent="❌ "+err.message;}finally{b.disabled=false;}});',
 
-    'document.getElementById("upForm").addEventListener("submit",async function(e){e.preventDefault();var b=document.getElementById("upBtn");var st=document.getElementById("upStatus");b.disabled=true;st.textContent="Processing...";var fd=new FormData(e.target);if(!fd.get("syncShopify"))fd.set("syncShopify","false");try{var r=await fetch("/api/upload",{method:"POST",body:fd});var d=await r.json();st.textContent=d.success?(d.shopifyProduct?"✅ Uploaded & Published to Shopify!":"✅ Uploaded & Watermarked!"):"❌ "+d.error;if(d.success)e.target.reset();}catch(err){st.textContent="❌ "+err.message;}finally{b.disabled=false;}});',
     'document.getElementById("iconForm").addEventListener("submit",async function(e){e.preventDefault();var st=document.getElementById("iconStatus");st.textContent="Updating icon...";var fd=new FormData(e.target);var r=await fetch("/api/update-icon",{method:"POST",body:fd});var d=await r.json();st.textContent=d.success?"✅ App Icon Updated! Refresh page & tap Install app.":"❌ "+d.error;});',
     'updateDemo();',
     '</script>',
