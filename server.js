@@ -215,6 +215,9 @@ app.post('/webhooks/gdpr', (req, res) => {
   res.status(200).json({ received: true });
 });
 // 6. PWA Manifest (Sariling App Icon & Google Play Store Ready)
+// 6. Dynamic PWA Manifest & Custom App Icon Route
+let customAppIcon = process.env.APP_ICON_URL || 'https://cloudinary.com';
+
 app.get('/manifest.json', (req, res) => {
   res.json({
     name: 'DragonThornArt Studio v7.0',
@@ -226,20 +229,32 @@ app.get('/manifest.json', (req, res) => {
     theme_color: '#9b111e',
     orientation: 'portrait',
     icons: [
-      {
-        src: process.env.APP_ICON_URL || 'https://cloudinary.com',
-        sizes: '192x192',
-        type: 'image/png',
-        purpose: 'any maskable'
-      },
-      {
-        src: process.env.APP_ICON_URL || 'https://cloudinary.com',
-        sizes: '512x512',
-        type: 'image/png',
-        purpose: 'any maskable'
-      }
+      { src: customAppIcon, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+      { src: customAppIcon, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
     ]
   });
+});
+
+app.post('/api/update-icon', upload.single('iconFile'), async (req, res) => {
+  try {
+    if (req.file) {
+      const up = await new Promise((resolve, reject) => {
+        const s = cloudinary.uploader.upload_stream(
+          { folder: 'dragonthornart', public_id: 'studio_app_icon_' + Date.now(), transformation: [{ width: 512, height: 512, crop: 'fill' }] },
+          (err, r) => (err ? reject(err) : resolve(r))
+        );
+        s.end(req.file.buffer);
+      });
+      customAppIcon = up.secure_url;
+    } else if (req.body.iconUrl) {
+      customAppIcon = req.body.iconUrl.trim();
+    } else {
+      return res.status(400).json({ success: false, error: 'Pumili ng PNG file o maglagay ng image URL.' });
+    }
+    res.json({ success: true, iconUrl: customAppIcon });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
 });
 
 // 7. Main Studio UI (Dark Crimson & Black Theme)
@@ -335,6 +350,13 @@ app.get('/', (req, res) => {
     '<h2>Showcase Gallery (Watermarked)</h2>',
     '<div id="galGrid" class="grid"><p style="color:var(--muted);">Loading...</p></div>',
     '</div></div>',
+    '<h2 style="margin-top:1.2rem;">🎨 Customize App Icon (Anytime)</h2>',
+    '<form id="iconForm">',
+    '<input type="file" name="iconFile" accept="image/png,image/jpeg" />',
+    '<input type="url" name="iconUrl" placeholder="Or paste direct PNG image URL (https://...)" />',
+    '<button type="submit" class="btn">Update App Icon Now</button>',
+    '<div id="iconStatus" style="margin-top:0.6rem;font-size:0.84rem;color:#ffb3ba;"></div>',
+    '</form>',
 
     '<div id="tab-dev" class="section"><div class="panel">',
     '<h2>🛡️ Developer &amp; Studio Information</h2>',
@@ -359,6 +381,7 @@ app.get('/', (req, res) => {
     'async function loadIp(){try{var r=await fetch("/api/client-info");var d=await r.json();if(d.success){document.getElementById("cIp").textContent=d.ip;document.getElementById("cUa").textContent=d.userAgent;document.getElementById("cTime").textContent=d.serverTime;}}catch(e){document.getElementById("cIp").textContent="Unavailable";}}',
     'async function loadGal(){var g=document.getElementById("galGrid");try{var r=await fetch("/api/gallery");var d=await r.json();if(!d.success||!d.items.length){g.innerHTML="<p style=\'color:#9a9aa6;\'>No artworks yet.</p>";return;}g.innerHTML=d.items.map(function(i){return "<div class=\'art-card\'><img src=\'"+i.previewUrl+"\'/><div class=\'art-body\'><h4>"+i.title+"</h4><p style=\'font-size:0.75rem;color:#9a9aa6;\'>© Thorne of Dragon</p></div></div>";}).join("");}catch(e){g.innerHTML="Error loading gallery.";}}',
     'document.getElementById("upForm").addEventListener("submit",async function(e){e.preventDefault();var b=document.getElementById("upBtn");var st=document.getElementById("upStatus");b.disabled=true;st.textContent="Processing...";var fd=new FormData(e.target);if(!fd.get("syncShopify"))fd.set("syncShopify","false");try{var r=await fetch("/api/upload",{method:"POST",body:fd});var d=await r.json();st.textContent=d.success?(d.shopifyProduct?"✅ Uploaded & Published to Shopify!":"✅ Uploaded & Watermarked!"):"❌ "+d.error;if(d.success)e.target.reset();}catch(err){st.textContent="❌ "+err.message;}finally{b.disabled=false;}});',
+        'document.getElementById("iconForm").addEventListener("submit",async function(e){e.preventDefault();var st=document.getElementById("iconStatus");st.textContent="Updating icon...";var fd=new FormData(e.target);var r=await fetch("/api/update-icon",{method:"POST",body:fd});var d=await r.json();st.textContent=d.success?"✅ App Icon Updated! Re-install app on Home Screen to apply.":"❌ "+d.error;});',
     'updateDemo();',
     '</script>',
     '</body>',
