@@ -199,9 +199,8 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
     if (syncShopify === 'true' && process.env.SHOPIFY_SHOP_URL && process.env.SHOPIFY_ACCESS_TOKEN) {
 
             product: {
-              title: `${title} (${mockupType} Edition)`,
-                            body_html: '<p>Official ' + appConfig.brandName + ' design by DragonThornArt Studio.</p>',
-
+              title: `${title} (${mockupType} Edition)
+                            body_html: appConfig.brandName,
               product_type: mockupType,
               status: 'active',
               variants: [{ price: priceUSD, requires_shipping: mockupType !== 'Digital PNG' }],
