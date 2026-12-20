@@ -263,58 +263,170 @@ app.get('/api/state', (req, res) => {
 });
 
 // ==========================================
-// ==========================================
 // FRONTEND UI (DARK CRIMSON & BLACK THEME)
 // ==========================================
-const UI_HTML = Buffer.from(
-  'PCFET0NUWVBFIGh0bWw+PGh0bWwgbGFuZz0iZW4iPjxoZWFkPjxtZXRhIGNoYXJzZXQ9IlVURi04Ii8+PG1ldGEgbmFtZT0idmlld3BvcnQiIGNvbnRlbnQ9IndpZHRoPWRldmljZS13aWR0aCwgaW5pdGlhbC1zY2FsZT0xLjAiLz48dGl0bGU+RHJhZ29uVGhvcm5BcnQgU3R1ZGlvIHY3LjA8L3RpdGxlPjxsaW5rIHJlbD0ibWFuaWZlc3QiIGhyZWY9Ii9tYW5pZmVzdC5qc29uIi8+PG1ldGEgbmFtZT0idGhlbWUtY29sb3IiIGNvbnRlbnQ9IiM4YjAwMDAiLz48c3R5bGU+' +
-  'OnJvb3R7LS1iZzojMDgwNDA1Oy0tY2FyZDojMTIwODBhOy0tYm9yZGVyOiMzZDBjMTQ7LS1jcmltc29uOiNkYzE0M2M7LS1jcmltc29uLWRhcms6IzhiMDAwMDstLWdvbGQ6I2Y1YzU0MjstLXRleHQ6I2YzZTllYjstLW11dGVkOiNhNjhhOGV9' +
-  'Kntib3gtc2l6aW5nOmJvcmRlci1ib3g7bWFyZ2luOjA7cGFkZGluZzowO2ZvbnQtZmFtaWx5OiJTZWdvZSBVSSIsU2Fucy1TZXJpZn0=' +
-  'Ym9keXtiYWNrZ3JvdW5kOnZhcigtLWJnKTtjb2xvcjp2YXIoLS10ZXh0KTtwYWRkaW5nLWJvdHRvbTo2MHB4fQ==' +
-  'aGVhZGVye2JhY2tncm91bmQ6bGluZWFyLWdyYWRpZW50KDEzNWRlZywjMWMwNTA4IDAlLCMwOTAzMDQgMTAwJSk7Ym9yZGVyLWJvdHRvbToxcHggc29saWQgdmFyKC0tY3JpbXNvbi1kYXJrKTtwYWRkaW5nOjE2cHggMjBweDtkaXNwbGF5OmZsZXg7YWxpZ24taXRlbXM6Y2VudGVyO2p1c3RpZnktY29udGVudDpzcGFjZS1iZXR3ZWVuO2ZsZXgtd3JhcDp3cmFwO2dhcDoxMnB4fQ==' +
-  'LmJyYW5ke2Rpc3BsYXk6ZmxleDthbGlnbi1pdGVtczpjZW50ZXI7Z2FwOjEycHh9LmJyYW5kIGltZ3t3aWR0aDo0NHB4O2hlaWdodDo0NHB4O2JvcmRlci1yYWRpdXM6NTAlO2JvcmRlcjoycHggc29saWQgdmFyKC0tY3JpbXNvbik7b2JqZWN0LWZpdDpjb3Zlcn0=' +
-  'LmJyYW5kIGgxe2ZvbnQtc2l6ZToxLjJyZW07Y29sb3I6I2ZmZn0uYnJhbmQgc3Bhbntmb250LXNpemU6MC43NXJlbTtiYWNrZ3JvdW5kOnZhcigtLWNyaW1zb24tZGFyayk7cGFkZGluZzoycHggOHB4O2JvcmRlci1yYWRpdXM6OTlweDtjb2xvcjp2YXIoLS1nb2xkKX0=' +
-  'bmF2e2Rpc3BsYXk6ZmxleDtnYXA6OHB4O2ZsZXgtd3JhcDp3cmFwO3BhZGRpbmc6MTJweCAyMHB4O2JhY2tncm91bmQ6IzBkMDUwNztib3JkZXItYm90dG9tOjFweCBzb2xpZCB2YXIoLS1ib3JkZXIpO292ZXJmbG93LXg6YXV0b30=' +
-  'bmF2IGJ1dHRvbntiYWNrZ3JvdW5kOiMxYTBhMGQ7Y29sb3I6dmFyKC0tdGV4dCk7Ym9yZGVyOjFweCBzb2xpZCB2YXIoLS1ib3JkZXIpO3BhZGRpbmc6OHB4IDE0cHg7Ym9yZGVyLXJhZGl1czo4cHg7Y3Vyc29yOnBvaW50ZXI7Zm9udC1zaXplOjAuODVyZW07Zm9udC13ZWlnaHQ6NjAwfQ==' +
-  'bmF2IGJ1dHRvbi5hY3RpdmUsbmF2IGJ1dHRvbjpob3ZlcntiYWNrZ3JvdW5kOnZhcigtLWNyaW1zb24pO2JvcmRlci1jb2xvcjp2YXIoLS1jcmltc29uKTtjb2xvcjojZmZmfQ==' +
-  'LmNvbnRhaW5lcnttYXgtd2lkdGg6MTEwMHB4O21hcmdpbjoyMHB4IGF1dG87cGFkZGluZzowIDE2cHh9LnRhYntkaXNwbGF5Om5vbmV9LnRhYi5hY3RpdmV7ZGlzcGxheTpibG9ja30=' +
-  'LmNhcmR7YmFja2dyb3VuZDp2YXIoLS1jYXJkKTtib3JkZXI6MXB4IHNvbGlkIHZhcigtLWJvcmRlcik7Ym9yZGVyLXJhZGl1czoxMnB4O3BhZGRpbmc6MjBweDttYXJnaW4tYm90dG9tOjIwcHh9' +
-  'aDJ7Zm9udC1zaXplOjEuMXJlbTttYXJnaW4tYm90dG9tOjE0cHg7Y29sb3I6dmFyKC0tZ29sZCk7Ym9yZGVyLWxlZnQ6M3B4IHNvbGlkIHZhcigtLWNyaW1zb24pO3BhZGRpbmctbGVmdDoxMHB4fQ==' +
-  'LmdyaWQtMntkaXNwbGF5OmdyaWQ7Z3JpZC10ZW1wbGF0ZS1jb2x1bW5zOnJlcGVhdChhdXRvLWZpdCxtaW5tYXgoMjgwcHgsMWZyKSk7Z2FwOjE2cHh9' +
-  'LmdyaWQtM3tkaXNwbGF5OmdyaWQ7Z3JpZC10ZW1wbGF0ZS1jb2x1bW5zOnJlcGVhdChhdXRvLWZpdCxtaW5tYXgoMjQwcHgsMWZyKSk7Z2FwOjE2cHh9' +
-  'bGFiZWx7ZGlzcGxheTpibG9jaztmb250LXNpemU6MC44MnJlbTtjb2xvcjp2YXIoLS1tdXRlZCk7bWFyZ2luOjEwcHggMCA0cHh9' +
-  'aW5wdXRbdHlwZT0idGV4dCJdLGlucHV0W3R5cGU9Im51bWJlciJdLHNlbGVjdCxpbnB1dFt0eXBlPSJmaWxlIl17d2lkdGg6MTAwJTtwYWRkaW5nOjEwcHg7Ym9yZGVyLXJhZGl1czo4cHg7Ym9yZGVyOjFweCBzb2xpZCB2YXIoLS1ib3JkZXIpO2JhY2tncm91bmQ6IzBhMDQwNTtjb2xvcjojZmZmO2ZvbnQtc2l6ZTowLjlyZW19' +
-  'LnRvZ2dsZS1yb3d7ZGlzcGxheTpmbGV4O2FsaWduLWl0ZW1zOmNlbnRlcjtqdXN0aWZ5LWNvbnRlbnQ6c3BhY2UtYmV0d2VlbjtiYWNrZ3JvdW5kOiMxOTBiMGU7cGFkZGluZzoxMHB4IDEycHg7Ym9yZGVyLXJhZGl1czo4cHg7bWFyZ2luLXRvcDoxMHB4O2JvcmRlcjoxcHggc29saWQgIzJiMDkwZn0=' +
-  'LmJ0bi1wcmltYXJ5e3dpZHRoOjEwMCU7bWFyZ2luLXRvcDoxNnB4O3BhZGRpbmc6MTJweDtib3JkZXI6bm9uZTtib3JkZXItcmFkaXVzOjhweDtiYWNrZ3JvdW5kOmxpbmVhci1ncmFkaWVudCg5MGRlZyx2YXIoLS1jcmltc29uLWRhcmspLHZhcigtLWNyaW1zb24pKTtjb2xvcjojZmZmO2ZvbnQtd2VpZ2h0OjcwMDtmb250LXNpemU6MC45NXJlbTtjdXJzb3I6cG9pbnRlcn0=' +
-  'LmRlbW8tc3RhZ2V7cG9zaXRpb246cmVsYXRpdmU7d2lkdGg6MTAwJTttYXgtd2lkdGg6MzQwcHg7aGVpZ2h0OjM0MHB4O21hcmdpbjowIGF1dG87Ym9yZGVyLXJhZGl1czoxNHB4O292ZXJmbG93OmhpZGRlbjtib3JkZXI6MnB4IHNvbGlkIHZhcigtLWNyaW1zb24pO2Rpc3BsYXk6ZmxleDthbGlnbi1pdGVtczpjZW50ZXI7anVzdGlmeS1jb250ZW50OmNlbnRlcjtiYWNrZ3JvdW5kOiMwYjA1MDZ9' +
-  'LmRlbW8tc2hpcnR7d2lkdGg6MjEwcHg7aGVpZ2h0OjIzMHB4O2JvcmRlci1yYWRpdXM6MThweDtkaXNwbGF5OmZsZXg7YWxpZ24taXRlbXM6Y2VudGVyO2p1c3RpZnktY29udGVudDpjZW50ZXI7cG9zaXRpb246cmVsYXRpdmU7Ym94LXNoYWRvdzowIDEycHggMzBweCByZ2JhKDAsMCwwLDAuNyk7YmFja2dyb3VuZDojMTgxMDEyfQ==' +
-  'LmRlbW8tZW1ibGVte3RleHQtYWxpZ246Y2VudGVyO3BhZGRpbmc6MTJweDtib3JkZXI6MnB4IGRhc2hlZCByZ2JhKDI1NSwyNTUsMjU1LDAuNDUpO2JvcmRlci1yYWRpdXM6NTAlO3dpZHRoOjEzNXB4O2hlaWdodDoxMzVweDtkaXNwbGF5OmZsZXg7ZmxleC1kaXJlY3Rpb246Y29sdW1uO2FsaWduLWl0ZW1zOmNlbnRlcjtqdXN0aWZ5LWNvbnRlbnQ6Y2VudGVyfQ==' +
-  'LmRlbW8td217cG9zaXRpb246YWJzb2x1dGU7aW5zZXQ6MDtiYWNrZ3JvdW5kOnJlcGVhdGluZy1saW5lYXItZ3JhZGllbnQoLTMwZGVnLHJnYmEoMjU1LDI1NSwyNTUsMC4wNykgMHB4LHJnYmEoMjU1LDI1NSwyNTUsMC4wNykgMnB4LHRyYW5zcGFyZW50IDJweCx0cmFuc3BhcmVudCAyOHB4KTtwb2ludGVyLWV2ZW50czpub25lfQ==' +
-  'LmRlbW8tYmFkZ2V7cG9zaXRpb246YWJzb2x1dGU7Ym90dG9tOjE0cHg7cmlnaHQ6MTRweDt3aWR0aDo1NnB4O2hlaWdodDo1NnB4O2JvcmRlci1yYWRpdXM6NTAlO2JhY2tncm91bmQ6IzEyMDYwODtib3JkZXI6MnB4IHNvbGlkIHZhcigtLWNyaW1zb24pO2Rpc3BsYXk6ZmxleDtmbGV4LWRpcmVjdGlvbjpjb2x1bW47YWxpZ24taXRlbXM6Y2VudGVyO2p1c3RpZnktY29udGVudDpjZW50ZXI7Zm9udC13ZWlnaHQ6Ym9sZH0=' +
-  'LmdhbGxlcnktY2FyZCBpbWd7d2lkdGg6MTAwJTtoZWlnaHQ6MjEwcHg7b2JqZWN0LWZpdDpjb3Zlcjtib3JkZXItcmFkaXVzOjhweDtib3JkZXI6MXB4IHNvbGlkIHZhcigtLWJvcmRlcg==KX0=' +
-  'LnBpbGx7ZGlzcGxheTppbmxpbmUtYmxvY2s7Zm9udC1zaXplOjAuNzJyZW07cGFkZGluZzozcHggOHB4O2JvcmRlci1yYWRpdXM6NnB4O2JhY2tncm91bmQ6IzI2MGIxMDtjb2xvcjp2YXIoLS1nb2xkKTttYXJnaW4tcmlnaHQ6NHB4O21hcmdpbi10b3A6NnB4fQ==' +
-  'LmF1ZGl0LWl0ZW17Zm9udC1mYW1pbHk6bW9ub3NwYWNlO2ZvbnQtc2l6ZTowLjhyZW07cGFkZGluZzo4cHg7Ym9yZGVyLWJvdHRvbToxcHggc29saWQgIzI0MDgwZDtjb2xvcjojZDhiZmMzfQ==' +
-  'PC9zdHlsZT48L2hlYWQ+PGJvZHk+PGhlYWRlcj48ZGl2IGNsYXNzPSJicmFuZCI+PGltZyBpZD0iaGVhZGVySWNvbiIgYWx0PSJUT0QiLz48ZGl2PjxoMT5EcmFnb25UaG9ybkFydCBTdHVkaW8gPHNwYW4+djcuMDwvc3Bhbj48L2gxPjxzbWFsbCBzdHlsZT0iY29sb3I6dmFyKC0tbXV0ZWQpOyI+VGhvcm5lIG9mIERyYWdvbiDigKIgTW9ja3VwLCBDb21wcmVzc29yICZhbXA7IElQIFN1aXRlPC9zbWFsbD48L2Rpdj48L2Rpdj48ZGl2IGlkPSJlbnZCYWRnZXMiPjwvZGl2PjwvaGVhZGVyPg==' +
-  'PG5hdj48YnV0dG9uIGNsYXNzPSJhY3RpdmUiIG9uY2xpY2s9Im9wZW5UYWIoJ2RlbW8nLHRoaXMpIj4xLiBJbnRlcmFjdGl2ZSBEZW1vPC9idXR0b24+PGJ1dHRvbiBvbmNsaWNrPSJvcGVuVGFiKCdnZW5lcmF0b3InLHRoaXMpIj4yLiBMaXZlIE1vY2t1cCAmYW1wOyBDb21wcmVzc29yPC9idXR0b24+PGJ1dHRvbiBvbmNsaWNrPSJvcGVuVGFiKCdnYWxsZXJ5Jyx0aGlzKSI+My4gU2hvd2Nhc2UgR2FsbGVyeTwvYnV0dG9uPjxidXR0b24gb25jbGljaz0ib3BlblRhYignc3VicycsdGhpcykiPjQuIFN1YnNjcmlwdGlvbnM8L2J1dHRvbj48YnV0dG9uIG9uY2xpY2s9Im9wZW5UYWIoJ2F1ZGl0Jyx0aGlzKSI+NS4gRGV2LCBJUCBBdWRpdCAmYW1wOyBQV0E8L2J1dHRvbj48L25hdj4=' +
-  'PGRpdiBjbGFzcz0iY29udGFpbmVyIj4=' +
-  'PGRpdiBpZD0iZGVtbyIgY2xhc3M9InRhYiBhY3RpdmUiPjxkaXYgY2xhc3M9ImNhcmQiPjxoMj5JbnRlcmFjdGl2ZSBNb2NrdXAgJmFtcDsgQmFkZ2UgU2FuZGJveDwvaDI+PGRpdiBjbGFzcz0iZ3JpZC0yIj48ZGl2PjxsYWJlbD5TZWxlY3QgRGVzaWduIFByZXNldDwvbGFiZWw+PHNlbGVjdCBpZD0iZGVtb1ByZXNldCIgb25jaGFuZ2U9InJlbmRlckRlbW8oKSI+PG9wdGlvbiB2YWx1ZT0iUnVieSBCbG9vZHdhcmQiPlJ1YnkgQmxvb2R3YXJkIChDcmltc29uIERyYWdvbik8L29wdGlvbj48b3B0aW9uIHZhbHVlPSJWb2lkdmVpbCBTZXJwZW50Ij5Wb2lkdmVpbCBTZXJwZW50IChTaGFkb3cgJmFtcDsgR29sZCk8L29wdGlvbj48b3B0aW9uIHZhbHVlPSJBc3RyYWwgUHJpc20iPkFzdHJhbCBQcmlzbSAoQ29zbWljIFd5cm0pPC9vcHRpb24+PG9wdGlvbiB2YWx1ZT0iRmlyZSBhbmQgSWNlIj5GaXJlIGFuZCBJY2UgKFlpbi1ZYW5nIERyYWdvbik8L29wdGlvbj48L3NlbGVjdD4=' +
-  'PGxhYmVsPkdhcm1lbnQgLyBDYW52YXMgQmFja2dyb3VuZDwvbGFiZWw+PHNlbGVjdCBpZD0iZGVtb0JnIiBvbmNoYW5nZT0icmVuZGVyRGVtbygpIj48b3B0aW9uIHZhbHVlPSIjMGIwNTA2fCMxODEwMTIiPk9ic2lkaWFuIEJsYWNrIFRlZTwvb3B0aW9uPjxvcHRpb24gdmFsdWU9IiMxYTA0MDh8IzU5MDgxNyI+RGVlcCBDcmltc29uIEhvb2RpZTwvb3B0aW9uPjxvcHRpb24gdmFsdWU9IiNkOWQ5ZDl8I2Y3ZjdmNyI+QnJpZ2h0IFN0dWRpbyBXaGl0ZSAoSGlnaCBDb250cmFzdCk8L29wdGlvbj48L3NlbGVjdD4=' +
-  'PGRpdiBjbGFzcz0idG9nZ2xlLXJvdyI+PHNwYW4+Q29ybmVyIEJyYW5kIENpcmNsZSBCYWRnZSAoVE9EKTwvc3Bhbj48aW5wdXQgdHlwZT0iY2hlY2tib3giIGlkPSJkZW1vQmFkZ2VUb2dnbGUiIGNoZWNrZWQgb25jaGFuZ2U9InJlbmRlckRlbW8oKSIvPjwvZGl2PjxkaXYgY2xhc3M9InRvZ2dsZS1yb3ciPjxzcGFuPkFudGktVGhlZnQgVGlsZWQgV2F0ZXJtYXJrPC9zcGFuPjxpbnB1dCB0eXBlPSJjaGVja2JveCIgaWQ9ImRlbW9XbVRvZ2dsZSIgY2hlY2tlZCBvbmNoYW5nZT0icmVuZGVyRGVtbygpIi8+PC9kaXY+PC9kaXY+' +
-  'PGRpdiBjbGFzcz0iZGVtby1zdGFnZSIgaWQ9ImRlbW9TdGFnZSI+PGRpdiBjbGFzcz0iZGVtby1zaGlydCIgaWQ9ImRlbW9TaGlydCI+PGRpdiBjbGFzcz0iZGVtby1lbWJsZW0iPjxzdHJvbmcgaWQ9ImRlbW9UaXRsZSIgc3R5bGU9ImNvbG9yOnZhcigtLWNyaW1zb24pO2ZvbnQtc2l6ZTowLjlyZW07Ij5SdWJ5IEJsb29kd2FyZDwvc3Ryb25nPjxzbWFsbCBzdHlsZT0iZm9udC1zaXplOjAuNjVyZW07Y29sb3I6I2FhYTttYXJnaW4tdG9wOjRweDsiPlRIT1JORSBPRiBEUkFHT048L3NtYWxsPjwvZGl2PjwvZGl2PjxkaXYgY2xhc3M9ImRlbW8td20iIGlkPSJkZW1vV20iPjwvZGl2PjxkaXYgY2xhc3M9ImRlbW8tYmFkZ2UiIGlkPSJkZW1vQmFkZ2UiPjxzcGFuIHN0eWxlPSJmb250LXNpemU6MC44cmVtO2NvbG9yOiNmZmY7Ij5UT0Q8L3NwYW4+PHNwYW4gc3R5bGU9ImZvbnQtc2l6ZTowLjQ1cmVtO2NvbG9yOnZhcigtLWNyaW1zb24pOyI+T0ZGSUNJQUw8L3NwYW4+PC9kaXY+PC9kaXY+PC9kaXY+PC9kaXY+PC9kaXY+' +
-  'PGRpdiBpZD0iZ2VuZXJhdG9yIiBjbGFzcz0idGFiIj48ZGl2IGNsYXNzPSJjYXJkIj48aDI+TGl2ZSBNb2NrdXAgR2VuZXJhdG9yICsgQXV0by1Db21wcmVzc29yICgmbHQ7NU1CKTwvaDI+PGZvcm0gaWQ9Im1vY2t1cEZvcm0iPjxkaXYgY2xhc3M9ImdyaWQtMiI+PGRpdj48bGFiZWw+VXBsb2FkIExvZ28gLyBBcnR3b3JrIChQTkcvSlBHKTwvbGFiZWw+PGlucHV0IHR5cGU9ImZpbGUiIG5hbWU9ImRlc2lnbiIgYWNjZXB0PSJpbWFnZS8qIiByZXF1aXJlZC8+PGxhYmVsPkFydHdvcmsgLyBMaXN0aW5nIFRpdGxlPC9sYWJlbD48aW5wdXQgdHlwZT0idGV4dCIgbmFtZT0idGl0bGUiIHBsYWNlaG9sZGVyPSJlLmcuIFJ1YnkgQmxvb2R3YXJkIERyYWdvbiBUZWUiIHJlcXVpcmVkLz48bGFiZWw+TW9ja3VwIFByb2R1Y3QgVHlwZTwvbGFiZWw+PHNlbGVjdCBuYW1lPSJtb2NrdXBUeXBlIj48b3B0aW9uIHZhbHVlPSJULVNoaXJ0Ij5ULVNoaXJ0IE1vY2t1cDwvb3B0aW9uPjxvcHRpb24gdmFsdWU9Ikhvb2RpZSI+SG9vZGllIE1vY2t1cDwvb3B0aW9uPjxvcHRpb24gdmFsdWU9IlN1YmxpbWF0aW9uIE11ZyI+U3VibGltYXRpb24gTXVnPC9vcHRpb24+PG9wdGlvbiB2YWx1ZT0iRGlnaXRhbCBQTkciPkRpZ2l0YWwgTG9nbyBTaG93Y2FzZTwvb3B0aW9uPjwvc2VsZWN0PjwvZGl2Pg==' +
-  'PGRpdiBpZD0iYXVkaXQiIGNsYXNzPSJ0YWIiPjxkaXYgY2xhc3M9ImNhcmQiPjxoMj5QV0EgQXBwIEljb24gVXBkYXRlcjwvaDI+PGZvcm0gaWQ9Imljb25Gb3JtIj48aW5wdXQgdHlwZT0iZmlsZSIgbmFtZT0iaWNvbiIgYWNjZXB0PSJpbWFnZS8qIiByZXF1aXJlZC8+PGJ1dHRvbiB0eXBlPSJzdWJtaXQiIGNsYXNzPSJidG4tcHJpbWFyeSI+VXBkYXRlIFBXQSBBcHAgSWNvbjwvYnV0dG9uPjxwIGlkPSJpY29uU3RhdHVzIiBzdHlsZT0ibWFyZ2luLXRvcDoxMHB4O2ZvbnQtc2l6ZTowLjg1cmVtO2NvbG9yOnZhcigtLWdvbGQpOyI+PC9wPjwvZm9ybT48L2Rpdj48ZGl2IGNsYXNzPSJjYXJkIj48aDI+RGV2ZWxvcGVyICZhbXA7IElQIEF1ZGl0IExvZ3M8L2gyPjxkaXYgaWQ9ImF1ZGl0TGlzdCI+PC9kaXY+PC9kaXY+PC9kaXY+PC9kaXY+' +
-  'PHNjcmlwdD4=' +
-  'ZnVuY3Rpb24gb3BlblRhYihpZCxidG4pe2RvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoIi50YWIiKS5mb3JFYWNoKHQ9PnQuY2xhc3NMaXN0LnJlbW92ZSgiYWN0aXZlIikpO2RvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoIm5hdiBidXR0b24iKS5mb3JFYWNoKGI9PmIuY2xhc3NMaXN0LnJlbW92ZSgiYWN0aXZlIikpO2RvY3VtZW50LmdldEVsZW1lbnRCeUlkKGlkKS5jbGFzc0xpc3QuYWRkKCJhY3RpdmUiKTtidG4uY2xhc3NMaXN0LmFkZCgiYWN0aXZlIik7aWYoaWQ9PT0iZ2FsbGVyeSJ8fGlkPT09ImF1ZGl0Iilsb2FkU3RhdGUoKX0=' +
-  'ZnVuY3Rpb24gcmVuZGVyRGVtbygpOnt2YXIgcHJlc2V0PWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJkZW1vUHJlc2V0IikudmFsdWU7dmFyIHBhcnRzPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJkZW1vQmciKS52YWx1ZS5zcGxpdCgifCIpO2RvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJkZW1vVGl0bGUiKS50ZXh0Q29udGVudD1wcmVzZXQ7ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImRlbW9TdGFnZSIpLnN0eWxlLmJhY2tncm91bmQ9cGFydHNbMF07ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImRlbW9TaGlydCIpLnN0eWxlLmJhY2tncm91bmQ9cGFydHNbMV07ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImRlbW9CYWRnZSIpLnN0eWxlLmRpc3BsYXk9ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImRlbW9CYWRnZVRvZ2dsZSIpLmNoZWNrZWQ/ImZsZXgiOiJub25lIjtkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgiZGVtb1dtIikuc3R5bGUuZGlzcGxheT1kb2N1bWVudC5nZXRFbGVtZW50QnlJZCgiZGVtb1dtVG9nZ2xlIikuY2hlY2tlZD8iYmxvY2siOiJub25lIn0=' +
-  'YXN5bmMgZnVuY3Rpb24gbG9hZFN0YXRlKCl7dmFyIHJycz1hd2FpdCBmZXRjaCgiL2FwaS9zdGF0ZSIpO3ZhciBkYXRhPWF3YWl0IHJycy5qc29uKCk7ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImhlYWRlckljb24iKS5zcmM9ZGF0YS5jb25maWcuaWNvblVybDtkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgiZW52QmFkZ2VzIikuaW5uZXJIVE1MPSc8c3BhbiBjbGFzcz0icGlsbCI+Q2xvdWRpbmFyeTogJysoZGF0YS5lbnZDaGVjay5jbG91ZGluYXJ5PyJDb25uZWN0ZWQiOiJNaXNzaW5nIik+Jzwvc3Bhbj48c3BhbiBjbGFzcz0icGlsbCI+U2hvcGlmeTogJysoZGF0YS5lbnZDaGVjay5zaG9waWZ5PyJDb25uZWN0ZWQiOiJPcHRpb25hbCIpPic8L3NwYW4+Jztkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgiZ2FsbGVyeUdyaWQiKS5pbm5lckhUTUw9ZGF0YS5nYWxsZXJ5Lm1hcChmdW5jdGlvbihpdGVtKXtyZXR1cm4gJzxkaXYgY2xhc3M9ImNhcmQgZ2FsbGVyeS1jYXJkIj48aW1nIHNyYz0iJytpdGVtLnVybCsnIi8+PGgzIHN0eWxlPSJtYXJnaW4tdG9wOjEwcHg7Zm9udC1zaXplOjFyZW07Ij4nK2l0ZW0udGl0bGUrJzwvaDM+PHNwYW4gY2xhc3M9InBpbGwiPicraXRlbS50eXBlKyc8L3NwYW4+JysodGVtLmJhZGdlPyc8c3BhbiBjbGFzcz0icGlsbCI+VE9EIEJhZGdlPC9zcGFuPic6JycpKyhpdGVtLnNpemVLQj8nPHNwYW4gY2xhc3M9InBpbGwiPicraXRlbS5zaXplS0IrJyBLQjwvc3Bhbj4nOicnKSsnPC9kaXY+J30pLmpvaW4oIiIpO2RvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJhdWRpdExpc3QiKS5pbm5lckhUTUw9ZGF0YS5hdWRpdExvZ3MubWFwKGZ1bmN0aW9uKGwpe3JldHVybiAnPGRpdiBjbGFzcz0iYXVkaXQtaXRlbSI+WycrbC50aW1lLnNwbGl0KCJUIilbMV0uc2xpY2UoMCw4KSsnXSA8c3Ryb25nPicrbC5ldmVudCsnPC9zdHJvbmc+IOKAlCBJUDogJytsLmlwKyc8L2Rpdj4nIH0pLmpvaW4oIiIpfQ==' +
-  'ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoIm1vY2t1cEZvcm0iKS5hZGRFdmVudExpc3RlbmVyKCJzdWJtaXQiLGFzeW5jIGZ1bmN0aW9uKGUpe2UucHJldmVudERlZmF1bHQoKTt2YXIgc3Q9ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImdlblN0YXR1cyIpO3N0LnRleHRDb250ZW50PSJDb21wcmVzc2luZywgYXBwbHlpbmcgVE9EIENpcmNsZSBCYWRnZSAmIHVwbG9hZGluZy4uLiI7dmFyIGZkPW5ldyBGb3JtRGF0YShlLnRhcmdldCk7ZmQuYXBwZW5kKCJhZGRDaXJjbGVCYWRnZSIsZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImdlbkJhZGdlIikuY2hlY2tlZCk7ZmQuYXBwZW5kKCJhZGRXYXRlcm1hcmsiLGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJnZW5XbSIpLmNoZWNrZWQpO2ZkLmFwcGVuZCghc3luY1Nob3BpZnkiLGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJnZW5TaG9waWZ5IikuY2hlY2tlZCk7dmFyIHI9YXdhaXQgZmV0Y2goIi9hcGkvcHJvY2Vzcy1tb2NrdXAiLHttZXRob2Q6IlBPU1QiLGJvZHk6ZmR9KTt2YXIgZD1hd2FpdCByLmpzb24oKTtpZihkLnN1Y2Nlc3Mpe3N0LnRleHRDb250ZW50PSJTdWNjZXNzISBTYXZlZCAoIitkLml0ZW0uc2l6ZUtCKyIgS0IpIOKAoiAiK2QuaXRlbS5zaG9waWZ5U3RhdHVzO2xvYWRTdGF0ZSgpfWVsc2V7c3QudGV4dENvbnRlbnQ9IkVycm9yOiAiK2QuZXJyb3J9fSk7' +
-  'ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImljb25Gb3JtIikuYWRkRXZlbnRMaXN0ZW5lcigic3VibWl0Iixhc3luYyBmdW5jdGlvbihlKXtlLnByZXZlbnREZWZhdWx0KCk7dmFyIHN0PWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJpY29uU3RhdHVzIik7c3QudGV4dENvbnRlbnQ9IlVwZGF0aW5nIGljb24uLi4iO3ZhciByPWF3YWl0IGZldGNoKCIvYXBpL3VwZGF0ZS1pY29uIix7bWV0aG9kOiJQT1NUIixib2R5Om5ldyBGb3JtRGF0YShlLnRhcmdldCl9KTt2YXIgZD1hd2FpdCByLmpzb24oKTtpZihkLnN1Y2Nlc3Mpe2RvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJoZWFkZXJJY29uIikuc3JjPWQuaWNvblVybDtzdC50ZXh0Q29udGVudD0iQXBwIEljb24gVXBkYXRlZCEifWVsc2V7c3QudGV4dENvbnRlbnQ9IkVycm9yOiAiK2QuZXJyb3J9fSk7' +
-  'bG9hZFN0YXRlKCk7PC9zY3JpcHQ+PC9ib2R5PjwvaHRtbD4=',
-  'base64'
-).toString('utf8');
+function buildPage(iconUrl) {
+  const lt = '<';
+  const gt = '>';
+  return [
+    `${lt}!DOCTYPE html${gt}`,
+    `${lt}html lang="en"${gt}`,
+    `${lt}head${gt}`,
+    `${lt}meta charset="UTF-8" /${gt}`,
+    `${lt}meta name="viewport" content="width=device-width, initial-scale=1.0" /${gt}`,
+    `${lt}title${gt}DragonThornArt Studio v7.0${lt}/title${gt}`,
+    `${lt}link rel="manifest" href="/manifest.json" /${gt}`,
+    `${lt}meta name="theme-color" content="#8b0000" /${gt}`,
+    `${lt}style${gt}`,
+    `:root { --bg:#080405; --card:#12080a; --border:#3d0c14; --crimson:#dc143c; --crimson-dark:#8b0000; --gold:#f5c542; --text:#f3e9eb; --muted:#a68a8e; }`,
+    `* { box-sizing:border-box; margin:0; padding:0; font-family:"Segoe UI",system-ui,sans-serif; }`,
+    `body { background:var(--bg); color:var(--text); padding-bottom:60px; }`,
+    `header { background:linear-gradient(135deg,#1c0508 0%,#090304 100%); border-bottom:1px solid var(--crimson-dark); padding:16px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }`,
+    `.brand { display:flex; align-items:center; gap:12px; }`,
+    `.brand img { width:44px; height:44px; border-radius:50%; border:2px solid var(--crimson); object-fit:cover; }`,
+    `.brand h1 { font-size:1.2rem; color:#fff; }`,
+    `.brand span { font-size:0.75rem; background:var(--crimson-dark); padding:2px 8px; border-radius:99px; color:var(--gold); }`,
+    `nav { display:flex; gap:8px; flex-wrap:wrap; padding:12px 20px; background:#0d0507; border-bottom:1px solid var(--border); overflow-x:auto; }`,
+    `nav button { background:#1a0a0d; color:var(--text); border:1px solid var(--border); padding:8px 14px; border-radius:8px; cursor:pointer; font-size:0.85rem; font-weight:600; }`,
+    `nav button.active, nav button:hover { background:var(--crimson); border-color:var(--crimson); color:#fff; }`,
+    `.container { max-width:1100px; margin:20px auto; padding:0 16px; }`,
+    `.tab { display:none; }`,
+    `.tab.active { display:block; }`,
+    `.card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:20px; }`,
+    `h2 { font-size:1.1rem; margin-bottom:14px; color:var(--gold); border-left:3px solid var(--crimson); padding-left:10px; }`,
+    `.grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }`,
+    `.grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }`,
+    `label { display:block; font-size:0.82rem; color:var(--muted); margin:10px 0 4px; }`,
+    `input[type="text"], input[type="number"], select, input[type="file"] { width:100%; padding:10px; border-radius:8px; border:1px solid var(--border); background:#0a0405; color:#fff; font-size:0.9rem; }`,
+    `.toggle-row { display:flex; align-items:center; justify-content:space-between; background:#190b0e; padding:10px 12px; border-radius:8px; margin-top:10px; border:1px solid #2b090f; }`,
+    `.btn-primary { width:100%; margin-top:16px; padding:12px; border:none; border-radius:8px; background:linear-gradient(90deg,var(--crimson-dark),var(--crimson)); color:#fff; font-weight:700; font-size:0.95rem; cursor:pointer; }`,
+    `.demo-stage { position:relative; width:100%; max-width:340px; height:340px; margin:0 auto; border-radius:14px; overflow:hidden; border:2px solid var(--crimson); display:flex; align-items:center; justify-content:center; background:#0b0506; }`,
+    `.demo-shirt { width:210px; height:230px; border-radius:18px; display:flex; align-items:center; justify-content:center; position:relative; box-shadow:0 12px 30px rgba(0,0,0,0.7); background:#181012; }`,
+    `.demo-emblem { text-align:center; padding:12px; border:2px dashed rgba(255,255,255,0.45); border-radius:50%; width:135px; height:135px; display:flex; flex-direction:column; align-items:center; justify-content:center; }`,
+    `.demo-wm { position:absolute; inset:0; background:repeating-linear-gradient(-30deg,rgba(255,255,255,0.07) 0px,rgba(255,255,255,0.07) 2px,transparent 2px,transparent 28px); pointer-events:none; }`,
+    `.demo-badge { position:absolute; bottom:14px; right:14px; width:56px; height:56px; border-radius:50%; background:#120608; border:2px solid var(--crimson); display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:bold; }`,
+    `.gallery-card img { width:100%; height:210px; object-fit:cover; border-radius:8px; border:1px solid var(--border); }`,
+    `.pill { display:inline-block; font-size:0.72rem; padding:3px 8px; border-radius:6px; background:#260b10; color:var(--gold); margin-right:4px; margin-top:6px; }`,
+    `.audit-item { font-family:monospace; font-size:0.8rem; padding:8px; border-bottom:1px solid #24080d; color:#d8bfc3; }`,
+    `${lt}/style${gt}`,
+    `${lt}/head${gt}`,
+    `${lt}body${gt}`,
+    `${lt}header${gt}`,
+    `  ${lt}div class="brand"${gt}`,
+    `    ${lt}img id="headerIcon" src="${iconUrl}" alt="TOD" /${gt}`,
+    `    ${lt}div${gt}`,
+    `      ${lt}h1${gt}DragonThornArt Studio ${lt}span${gt}v7.0${lt}/span${gt}${lt}/h1${gt}`,
+    `      ${lt}small style="color:var(--muted);"${gt}Thorne of Dragon • Mockup, Compressor &amp; IP Suite${lt}/small${gt}`,
+    `    ${lt}/div${gt}`,
+    `  ${lt}/div${gt}`,
+    `  ${lt}div id="envBadges"${gt}${lt}/div${gt}`,
+    `${lt}/header${gt}`,
+    `${lt}nav${gt}`,
+    `  ${lt}button class="active" onclick="openTab('demo',this)"${gt}1. Interactive Demo${lt}/button${gt}`,
+    `  ${lt}button onclick="openTab('generator',this)"${gt}2. Live Mockup &amp; Compressor${lt}/button${gt}`,
+    `  ${lt}button onclick="openTab('gallery',this)"${gt}3. Showcase Gallery${lt}/button${gt}`,
+    `  ${lt}button onclick="openTab('subs',this)"${gt}4. Subscriptions${lt}/button${gt}`,
+    `  ${lt}button onclick="openTab('audit',this)"${gt}5. Dev, IP Audit &amp; PWA${lt}/button${gt}`,
+    `${lt}/nav${gt}`,
+    `${lt}div class="container"${gt}`,
+    `  ${lt}div id="demo" class="tab active"${gt}`,
+    `    ${lt}div class="card"${gt}`,
+    `      ${lt}h2${gt}Interactive Mockup &amp; Badge Sandbox${lt}/h2${gt}`,
+    `      ${lt}div class="grid-2"${gt}`,
+    `        ${lt}div${gt}`,
+    `          ${lt}label${gt}Select Design Preset${lt}/label${gt}`,
+    `          ${lt}select id="demoPreset" onchange="renderDemo()"${gt}`,
+    `            ${lt}option value="Ruby Bloodward"${gt}Ruby Bloodward (Crimson Dragon)${lt}/option${gt}`,
+    `            ${lt}option value="Voidveil Serpent"${gt}Voidveil Serpent (Shadow &amp; Gold)${lt}/option${gt}`,
+    `            ${lt}option value="Astral Prism"${gt}Astral Prism (Cosmic Wyrm)${lt}/option${gt}`,
+    `            ${lt}option value="Fire and Ice"${gt}Fire and Ice (Yin-Yang Dragon)${lt}/option${gt}`,
+    `          ${lt}/select${gt}`,
+    `          ${lt}label${gt}Garment / Canvas Background${lt}/label${gt}`,
+    `          ${lt}select id="demoBg" onchange="renderDemo()"${gt}`,
+    `            ${lt}option value="#0b0506|#181012"${gt}Obsidian Black Tee${lt}/option${gt}`,
+    `            ${lt}option value="#1a0408|#590817"${gt}Deep Crimson Hoodie${lt}/option${gt}`,
+    `            ${lt}option value="#d9d9d9|#f7f7f7"${gt}Bright Studio White (High Contrast)${lt}/option${gt}`,
+    `          ${lt}/select${gt}`,
+    `          ${lt}div class="toggle-row"${gt}${lt}span${gt}Corner Brand Circle Badge (TOD)${lt}/span${gt}${lt}input type="checkbox" id="demoBadgeToggle" checked onchange="renderDemo()" /${gt}${lt}/div${gt}`,
+    `          ${lt}div class="toggle-row"${gt}${lt}span${gt}Anti-Theft Tiled Watermark${lt}/span${gt}${lt}input type="checkbox" id="demoWmToggle" checked onchange="renderDemo()" /${gt}${lt}/div${gt}`,
+    `        ${lt}/div${gt}`,
+    `        ${lt}div class="demo-stage" id="demoStage"${gt}`,
+    `          ${lt}div class="demo-shirt" id="demoShirt"${gt}`,
+    `            ${lt}div class="demo-emblem"${gt}`,
+    `              ${lt}strong id="demoTitle" style="color:var(--crimson);font-size:0.9rem;"${gt}Ruby Bloodward${lt}/strong${gt}`,
+    `              ${lt}small style="font-size:0.65rem;color:#aaa;margin-top:4px;"${gt}THORNE OF DRAGON${lt}/small${gt}`,
+    `            ${lt}/div${gt}`,
+    `          ${lt}/div${gt}`,
+    `          ${lt}div class="demo-wm" id="demoWm"${gt}${lt}/div${gt}`,
+    `          ${lt}div class="demo-badge" id="demoBadge"${gt}`,
+    `            ${lt}span style="font-size:0.8rem;color:#fff;"${gt}TOD${lt}/span${gt}`,
+    `            ${lt}span style="font-size:0.45rem;color:var(--crimson);"${gt}OFFICIAL${lt}/span${gt}`,
+    `          ${lt}/div${gt}`,
+    `        ${lt}/div${gt}`,
+    `      ${lt}/div${gt}`,
+    `    ${lt}/div${gt}`,
+    `  ${lt}/div${gt}`,
+    `  ${lt}div id="generator" class="tab"${gt}`,
+    `    ${lt}div class="card"${gt}`,
+    `      ${lt}h2${gt}Live Mockup Generator + Auto-Compressor (&lt;5MB)${lt}/h2${gt}`,
+    `      ${lt}form id="mockupForm"${gt}`,
+    `        ${lt}div class="grid-2"${gt}`,
+    `          ${lt}div${gt}`,
+    `            ${lt}label${gt}Upload Logo / Artwork (PNG/JPG)${lt}/label${gt}`,
+    `            ${lt}input type="file" name="design" accept="image/*" required /${gt}`,
+    `            ${lt}label${gt}Artwork / Listing Title${lt}/label${gt}`,
+    `            ${lt}input type="text" name="title" placeholder="e.g. Ruby Bloodward Dragon Tee" required /${gt}`,
+    `            ${lt}label${gt}Mockup Product Type${lt}/label${gt}`,
+    `            ${lt}select name="mockupType"${gt}`,
+    `              ${lt}option value="T-Shirt"${gt}T-Shirt Mockup${lt}/option${gt}`,
+    `              ${lt}option value="Hoodie"${gt}Hoodie Mockup${lt}/option${gt}`,
+    `              ${lt}option value="Sublimation Mug"${gt}Sublimation Mug${lt}/option${gt}`,
+    `              ${lt}option value="Digital PNG"${gt}Digital Logo Showcase${lt}/option${gt}`,
+            ${lt}/select${gt}
+          ${lt}/div${gt}
+          ${lt}div${gt}
+            ${lt}label${gt}Auto-Compressor Target Max Size (MB)${lt}/label${gt}
+            ${lt}input type="number" name="maxSizeMB" value="4.5" step="0.1" max="4.9" /${gt}
+            ${lt}div class="toggle-row"${gt}${lt}span${gt}Corner Brand Circle Badge (TOD)${lt}/span${gt}${lt}input type="checkbox" id="genBadge" checked /${gt}${lt}/div${gt}
+            ${lt}div class="toggle-row"${gt}${lt}span${gt}Tiled Copyright Watermark${lt}/span${gt}${lt}input type="checkbox" id="genWm" checked /${gt}${lt}/div${gt}
+            ${lt}div class="toggle-row"${gt}${lt}span${gt}Auto-Publish to Shopify Store${lt}/span${gt}${lt}input type="checkbox" id="genShopify" /${gt}${lt}/div${gt}
+            ${lt}label${gt}Shopify Price (USD)${lt}/label${gt}
+            ${lt}input type="number" name="priceUSD" value="24.99" step="0.01" /${gt}
+          ${lt}/div${gt}
+        ${lt}/div${gt}
+        ${lt}button type="submit" class="btn-primary"${gt}Generate Mockup, Compress &amp; Upload${lt}/button${gt}
+        ${lt}p id="genStatus" style="margin-top:12px;font-size:0.85rem;color:var(--gold);"${gt}${lt}/p${gt}
+      ${lt}/form${gt}
+    ${lt}/div${gt}
+  ${lt}/div${gt}
+  ${lt}div id="gallery" class="tab"${gt}${lt}div class="card"${gt}${lt}h2${gt}DragonThornArt Showcase Gallery${lt}/h2${gt}${lt}div id="galleryGrid" class="grid-3"${gt}${lt}/div${gt}${lt}/div${gt}${lt}/div${gt}
+  ${lt}div id="subs" class="tab"${gt}
+    ${lt}div class="grid-3"${gt}
+      ${lt}div class="card"${gt}${lt}h2${gt}Personal / Fan Tier${lt}/h2${gt}${lt}p style="font-size:1.5rem;font-weight:bold;margin:8px 0;"${gt}$9.99 ${lt}small style="font-size:0.8rem;color:var(--muted);"${gt}/ mo${lt}/small${gt}${lt}/p${gt}${lt}p style="font-size:0.85rem;color:var(--muted);line-height:1.6;"${gt}&bull; Standard watermarked previews${lt}br/${gt}&bull; Personal wallpaper &amp; avatar use${lt}br/${gt}&bull; Non-commercial rights only${lt}/p${gt}${lt}/div${gt}
+      ${lt}div class="card" style="border-color:var(--crimson);"${gt}${lt}h2${gt}Merchant POD License${lt}/h2${gt}${lt}p style="font-size:1.5rem;font-weight:bold;margin:8px 0;color:var(--gold);"${gt}$29.00 ${lt}small style="font-size:0.8rem;color:var(--muted);"${gt}/ mo${lt}/small${gt}${lt}/p${gt}${lt}p style="font-size:0.85rem;color:var(--muted);line-height:1.6;"${gt}&bull; Up to 500 physical POD prints/mo${lt}br/${gt}&bull; Includes Corner Brand Circle Badge${lt}br/${gt}&bull; Authorized Etsy/Shopify merch usage${lt}/p${gt}${lt}/div${gt}
+      ${lt}div class="card"${gt}${lt}h2${gt}Agency Royalty Partner${lt}/h2${gt}${lt}p style="font-size:1.5rem;font-weight:bold;margin:8px 0;"${gt}$79.00 ${lt}small style="font-size:0.8rem;color:var(--muted);"${gt}/ mo${lt}/small${gt}${lt}/p${gt}${lt}p style="font-size:0.85rem;color:var(--muted);line-height:1.6;"${gt}&bull; Unlimited apparel &amp; merch runs${lt}br/${gt}&bull; Co-branded Thorne of Dragon certificate${lt}br/${gt}&bull; Priority custom dragon drops${lt}/p${gt}${lt}/div${gt}
+    ${lt}/div${gt}
+  ${lt}/div${gt}
+  ${lt}div id="audit" class="tab"${gt}
+    ${lt}div class="card"${gt}${lt}h2${gt}PWA App Icon Updater${lt}/h2${gt}${lt}form id="iconForm"${gt}${lt}input type="file" name="icon" accept="image/*" required /${gt}${lt}button type="submit" class="btn-primary"${gt}Update PWA App Icon${lt}/button${gt}${lt}p id="iconStatus" style="margin-top:10px;font-size:0.85rem;color:var(--gold);"${gt}${lt}/p${gt}${lt}/form${gt}${lt}/div${gt}
+    ${lt}div class="card"${gt}${lt}h2${gt}Developer &amp; IP Audit Logs${lt}/h2${gt}${lt}div id="auditList"${gt}${lt}/div${gt}${lt}/div${gt}
+  ${lt}/div${gt}
+${lt}/div${gt}
+${lt}script${gt}
+function openTab(id,btn){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));document.getElementById(id).classList.add('active');btn.classList.add('active');if(id==='gallery'||id==='audit')loadState();}
+function renderDemo(){const p=document.getElementById('demoPreset').value;const parts=document.getElementById('demoBg').value.split('|');document.getElementById('demoTitle').textContent=p;document.getElementById('demoStage').style.background=parts[0];document.getElementById('demoShirt').style.background=parts[1];document.getElementById('demoBadge').style.display=document.getElementById('demoBadgeToggle').checked?'flex':'none';document.getElementById('demoWm').style.display=document.getElementById('demoWmToggle').checked?'block':'none';}
+async function loadState(){const res=await fetch('/api/state');const data=await res.json();document.getElementById('headerIcon').src=data.config.iconUrl;document.getElementById('envBadges').innerHTML='<span class="pill">Cloudinary: '+(data.envCheck.cloudinary?'Connected':'Missing')+'</span><span class="pill">Shopify: '+(data.envCheck.shopify?'Connected':'Optional')+'</span>';document.getElementById('galleryGrid').innerHTML=data.gallery.map(item=>'<div class="card gallery-card"><img src="'+item.url+'" alt="'+item.title+'"/><h3 style="margin-top:10px;font-size:1rem;">'+item.title+'</h3><span class="pill">'+item.type+'</span>'+(item.badge?'<span class="pill">TOD Badge</span>':'')+(item.sizeKB?'<span class="pill">'+item.sizeKB+' KB</span>':'')+'</div>').join('');document.getElementById('auditList').innerHTML=data.auditLogs.map(l=>'<div class="audit-item">['+l.time.split('T')[1].slice(0,8)+'] <b>'+l.event+'</b> — IP: '+l.ip+'</div>').join('');}
+document.getElementById('mockupForm').addEventListener('submit',async(e)=>{e.preventDefault();const st=document.getElementById('genStatus');st.textContent='Compressing, applying TOD Circle Badge & uploading...';const fd=new FormData(e.target);fd.append('addCircleBadge',document.getElementById('genBadge').checked);fd.append('addWatermark',document.getElementById('genWm').checked);fd.append('syncShopify',document.getElementById('genShopify').checked);const r=await fetch('/api/process-mockup',{method:'POST',body:fd});const d=await r.json();if(d.success){st.textContent='Success! Saved ('+d.item.sizeKB+' KB) • '+d.item.shopifyStatus;loadState();}else{st.textContent='Error: '+d.error;}});
+document.getElementById('iconForm').addEventListener('submit',async(e)=>{e.preventDefault();const st=document.getElementById('iconStatus');st.textContent='Updating icon...';const r=await fetch('/api/update-icon',{method:'POST',body:new FormData(e.target)});const d=await r.json();if(d.success){document.getElementById('headerIcon').src=d.iconUrl;st.textContent='App Icon Updated!';}else{st.textContent='Error: '+d.error;}});
+loadState();
+${lt}/script${gt}
+${lt}/body${gt}
+${lt}/html${gt}`
+  ].join('\n');
+}
 
 app.get('/', (req, res) => {
-  res.type('html').send(UI_HTML);
+  res.type('html').send(buildPage(appConfig.iconUrl));
 });
 
 const PORT = process.env.PORT || 3000;
