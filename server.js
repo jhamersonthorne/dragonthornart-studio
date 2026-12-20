@@ -141,9 +141,6 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
         .jpeg({ quality })
         .toBuffer();
     }
-
-    // 2. Build SVG Overlays (Tiled Watermark + Toggleable Corner Brand Circle Badge)
-    const meta = await sharp(processedBuffer).metadata();
         // 2. Build SVG Overlays (Tiled Watermark + Toggleable Corner Brand Circle Badge)
     const meta = await sharp(processedBuffer).metadata();
     const w = meta.width || 1000;
