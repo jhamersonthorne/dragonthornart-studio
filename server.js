@@ -187,8 +187,8 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
         .toBuffer();
     }
 
-    // 3. Upload to Cloudinary
-    const dataUri = `data:image/jpeg;base64,${processedBuffer.toString('base64')}`;
+        // 3. Upload to Cloudinary
+    const dataUri = 'data:image/jpeg;base64,' + processedBuffer.toString('base64');
     const cloudRes = await cloudinary.uploader.upload(dataUri, {
       folder: 'dragonthornart_v7',
       resource_type: 'image'
@@ -197,10 +197,14 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
     // 4. Optional Shopify Sync
     let shopifyStatus = 'Not Synced';
     if (syncShopify === 'true' && process.env.SHOPIFY_SHOP_URL && process.env.SHOPIFY_ACCESS_TOKEN) {
-
+      try {
+        await axios.post(
+          'https://' + process.env.SHOPIFY_SHOP_URL + '/admin/api/2024-10/products.json',
+          {
             product: {
-              title: `${title} (${mockupType} Edition)
-                            body_html: appConfig.brandName,
+              title: title + ' (' + mockupType + ' Edition)',
+              body_html: appConfig.brandName,
+              vendor: 'DragonThornArt',
               product_type: mockupType,
               status: 'active',
               variants: [{ price: priceUSD, requires_shipping: mockupType !== 'Digital PNG' }],
@@ -211,21 +215,20 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
         );
         shopifyStatus = 'Published to Shopify';
       } catch (sErr) {
-                shopifyStatus = 'Shopify Error: ' + sErr.message;
-
+        shopifyStatus = 'Shopify Error: ' + sErr.message;
       }
     }
 
     const finalSizeKB = (processedBuffer.length / 1024).toFixed(1);
     const newItem = {
-      id: `item-${Date.now()}`,
-      title,
-      type: `${mockupType} Mockup`,
+      id: 'item-' + Date.now(),
+      title: title,
+      type: mockupType + ' Mockup',
       url: cloudRes.secure_url,
       watermarked: addWatermark === 'true',
       badge: addCircleBadge === 'true',
       sizeKB: finalSizeKB,
-      shopifyStatus,
+      shopifyStatus: shopifyStatus,
       date: new Date().toLocaleDateString()
     };
 
@@ -235,6 +238,7 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+
 
 // ==========================================
 // API DATA ROUTES (GALLERY & AUDIT)
