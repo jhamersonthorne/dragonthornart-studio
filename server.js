@@ -200,8 +200,8 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
 
             product: {
               title: `${title} (${mockupType} Edition)`,
-              body_html: `<p>Official <strong>${appConfig.brandName}</strong> design by DragonThornArt Studio.</p>`,
-              vendor: 'DragonThornArt',
+                            body_html: '<p>Official ' + appConfig.brandName + ' design by DragonThornArt Studio.</p>',
+
               product_type: mockupType,
               status: 'active',
               variants: [{ price: priceUSD, requires_shipping: mockupType !== 'Digital PNG' }],
