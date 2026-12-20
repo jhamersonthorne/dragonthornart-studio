@@ -392,7 +392,7 @@ function buildPage(iconUrl) {
             ${lt}div class="toggle-row"${gt}${lt}span${gt}Auto-Publish to Shopify Store${lt}/span${gt}${lt}input type="checkbox" id="genShopify" /${gt}${lt}/div${gt}
             ${lt}label${gt}Shopify Price (USD)${lt}/label${gt}
             ${lt}input type="number" name="priceUSD" value="24.99" step="0.01" /${gt}
-          ${lt}/div${gt}
+           ${lt}/div${gt}
         ${lt}/div${gt}
         ${lt}button type="submit" class="btn-primary"${gt}Generate Mockup, Compress &amp; Upload${lt}/button${gt}
         ${lt}p id="genStatus" style="margin-top:12px;font-size:0.85rem;color:var(--gold);"${gt}${lt}/p${gt}
@@ -423,6 +423,8 @@ ${lt}/script${gt}
 ${lt}/body${gt}
 ${lt}/html${gt}`
   ].join('\n');
+}
+
 }
 
 app.get('/', (req, res) => {
