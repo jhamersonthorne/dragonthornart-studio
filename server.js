@@ -144,25 +144,25 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
 
     // 2. Build SVG Overlays (Tiled Watermark + Toggleable Corner Brand Circle Badge)
     const meta = await sharp(processedBuffer).metadata();
+        // 2. Build SVG Overlays (Tiled Watermark + Toggleable Corner Brand Circle Badge)
+    const meta = await sharp(processedBuffer).metadata();
     const w = meta.width || 1000;
     const h = meta.height || 1000;
+    const lt = '<';
+    const gt = '>';
 
     let svgLayers = '';
 
     if (addWatermark === 'true') {
-      svgLayers += `
-        <defs>
-          <pattern id="wm" width="320" height="220" patternUnits="userSpaceOnUse" patternTransform="rotate(-25)">
-            <text x="10" y="50" fill="rgba(255,255,255,0.22)" font-family="Arial, sans-serif" font-size="20" font-weight="bold">
-              © ${appConfig.brandName.toUpperCase()}
-            </text>
-            <text x="40" y="130" fill="rgba(220,20,60,0.24)" font-family="Arial, sans-serif" font-size="16" font-weight="bold">
-              DRAGONTHORNART STUDIO
-            </text>
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#wm)" />
-      `;
+      svgLayers += [
+        `${lt}defs${gt}`,
+        `  ${lt}pattern id="wm" width="320" height="220" patternUnits="userSpaceOnUse" patternTransform="rotate(-25)"${gt}`,
+        `    ${lt}text x="10" y="50" fill="rgba(255,255,255,0.22)" font-family="Arial, sans-serif" font-size="20" font-weight="bold"${gt}© ${appConfig.brandName.toUpperCase()}${lt}/text${gt}`,
+        `    ${lt}text x="40" y="130" fill="rgba(220,20,60,0.24)" font-family="Arial, sans-serif" font-size="16" font-weight="bold"${gt}DRAGONTHORNART STUDIO${lt}/text${gt}`,
+        `  ${lt}/pattern${gt}`,
+        `${lt}/defs${gt}`,
+        `${lt}rect width="100%" height="100%" fill="url(#wm)" /${gt}`
+      ].join('');
     }
 
     if (addCircleBadge === 'true') {
@@ -172,18 +172,18 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
       const fontSize = Math.round(r * 0.42);
       const subSize = Math.round(r * 0.18);
 
-      svgLayers += `
-        <g>
-          <circle cx="${cx}" cy="${cy}" r="${r}" fill="#140709" stroke="#dc143c" stroke-width="${Math.max(3, Math.round(r * 0.08))}" />
-          <circle cx="${cx}" cy="${cy}" r="${r - 6}" fill="none" stroke="#ffd700" stroke-width="1.5" stroke-dasharray="4 3" />
-          <text x="${cx}" y="${cy - 2}" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-size="${fontSize}" font-weight="bold">TOD</text>
-          <text x="${cx}" y="${cy + subSize + 6}" text-anchor="middle" fill="#ff4d6d" font-family="Arial, sans-serif" font-size="${subSize}" font-weight="bold">OFFICIAL</text>
-        </g>
-      `;
+      svgLayers += [
+        `${lt}g${gt}`,
+        `  ${lt}circle cx="${cx}" cy="${cy}" r="${r}" fill="#140709" stroke="#dc143c" stroke-width="${Math.max(3, Math.round(r * 0.08))}" /${gt}`,
+        `  ${lt}circle cx="${cx}" cy="${cy}" r="${r - 6}" fill="none" stroke="#ffd700" stroke-width="1.5" stroke-dasharray="4 3" /${gt}`,
+        `  ${lt}text x="${cx}" y="${cy - 2}" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-size="${fontSize}" font-weight="bold"${gt}TOD${lt}/text${gt}`,
+        `  ${lt}text x="${cx}" y="${cy + subSize + 6}" text-anchor="middle" fill="#ff4d6d" font-family="Arial, sans-serif" font-size="${subSize}" font-weight="bold"${gt}OFFICIAL${lt}/text${gt}`,
+        `${lt}/g${gt}`
+      ].join('');
     }
 
     if (svgLayers) {
-      const overlaySvg = Buffer.from(`<svg width="${w}" height="${h}" xmlns="http://w3.org">${svgLayers}</svg>`);
+      const overlaySvg = Buffer.from(`${lt}svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://w3.org"${gt}${svgLayers}${lt}/svg${gt}`);
       processedBuffer = await sharp(processedBuffer)
         .composite([{ input: overlaySvg, top: 0, left: 0 }])
         .jpeg({ quality: 88 })
@@ -200,10 +200,7 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
     // 4. Optional Shopify Sync
     let shopifyStatus = 'Not Synced';
     if (syncShopify === 'true' && process.env.SHOPIFY_SHOP_URL && process.env.SHOPIFY_ACCESS_TOKEN) {
-      try {
-        await axios.post(
-          `https://${process.env.SHOPIFY_SHOP_URL}/admin/api/2024-10/products.json`,
-          {
+
             product: {
               title: `${title} (${mockupType} Edition)`,
               body_html: `<p>Official <strong>${appConfig.brandName}</strong> design by DragonThornArt Studio.</p>`,
