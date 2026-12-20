@@ -211,7 +211,8 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
         );
         shopifyStatus = 'Published to Shopify';
       } catch (sErr) {
-        shopifyStatus = `Shopify Error: ${sErr.message}`;
+                shopifyStatus = 'Shopify Error: ' + sErr.message;
+
       }
     }
 
