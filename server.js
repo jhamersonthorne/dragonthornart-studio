@@ -382,7 +382,7 @@ function buildPage(iconUrl) {
     `              ${lt}option value="Hoodie"${gt}Hoodie Mockup${lt}/option${gt}`,
     `              ${lt}option value="Sublimation Mug"${gt}Sublimation Mug${lt}/option${gt}`,
     `              ${lt}option value="Digital PNG"${gt}Digital Logo Showcase${lt}/option${gt}`,
-            ${lt}/select${gt}
+                        `${lt}/select${gt}`,
           ${lt}/div${gt}
           ${lt}div${gt}
             ${lt}label${gt}Auto-Compressor Target Max Size (MB)${lt}/label${gt}
