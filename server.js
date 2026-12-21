@@ -204,85 +204,94 @@ app.post('/api/verify-license', async (req, res) => {
         tier: gumRes.data.purchase.variants || 'Pro Subscriber',
         message: 'Verified Gumroad Subscriber! Unlocked Pro features.'
       });
-    }
-    res.status(403).json({ valid: false, error: 'Invalid or expired Gumroad License Key.' });
-  } catch (err) {
-    res.status(400).json({ valid: false, error: 'Verification error: ' + err.message });
-  }
-});
-
-function buildProductBaseSvg(productType, garmentColor, w, h) {
+     function buildProductBaseSvg(productType, garmentColor, w, h) {
   const colorMap = {
-    'Obsidian Black': { fill: '#151518', hi: '#2b2b30', stroke: '#323238', bg1: '#211c1d', bg2: '#080506' },
-    'Studio White': { fill: '#f3f3f6', hi: '#ffffff', stroke: '#d0d0d7', bg1: '#2b2627', bg2: '#110d0e' },
-    'Crimson Red': { fill: '#6e0b1b', hi: '#9e142a', stroke: '#ad1830', bg1: '#1f0b0e', bg2: '#080304' },
-    'Royal Navy': { fill: '#101d38', hi: '#1e3563', stroke: '#25417a', bg1: '#151b26', bg2: '#07090d' },
-    'Charcoal Gray': { fill: '#33353a', hi: '#4b4e54', stroke: '#575a61', bg1: '#1e1f22', bg2: '#0a0a0c' },
-    'Forest Emerald': { fill: '#0e3324', hi: '#19543c', stroke: '#1f6649', bg1: '#111f19', bg2: '#060a08' },
-    'Royal Gold': { fill: '#b8861b', hi: '#dba42c', stroke: '#e8b33c', bg1: '#211a0e', bg2: '#0a0804' }
+    'Obsidian Black': { fill: '#121215', hi: '#2b2b30', stroke: '#222226', bg1: '#f5efe8', bg2: '#e2d7c8' },
+    'Studio White': { fill: '#f7f7f9', hi: '#ffffff', stroke: '#d4d4d8', bg1: '#ebe4dc', bg2: '#d5c9bb' },
+    'Crimson Red': { fill: '#6e0b1b', hi: '#a3152c', stroke: '#881326', bg1: '#f5efe8', bg2: '#e2d7c8' },
+    'Royal Navy': { fill: '#0f1c36', hi: '#213b6e', stroke: '#1b315c', bg1: '#f5efe8', bg2: '#e2d7c8' },
+    'Charcoal Gray': { fill: '#2e3036', hi: '#4b4e57', stroke: '#42454d', bg1: '#f5efe8', bg2: '#e2d7c8' },
+    'Forest Emerald': { fill: '#0c2e20', hi: '#19543c', stroke: '#154733', bg1: '#f5efe8', bg2: '#e2d7c8' },
+    'Royal Gold': { fill: '#a67614', hi: '#d99e21', stroke: '#ca8a04', bg1: '#f5efe8', bg2: '#e2d7c8' }
   };
   const c = colorMap[garmentColor] || colorMap['Obsidian Black'];
+
+  const bokeh =
+    lt + 'circle cx="130" cy="860" r="18" fill="#ffffff" opacity="0.55"/' + gt +
+    lt + 'circle cx="880" cy="830" r="14" fill="#ffffff" opacity="0.55"/' + gt +
+    lt + 'circle cx="850" cy="140" r="16" fill="#ffffff" opacity="0.50"/' + gt +
+    lt + 'circle cx="920" cy="150" r="11" fill="#ffffff" opacity="0.45"/' + gt +
+    lt + 'circle cx="70" cy="850" r="10" fill="#ffffff" opacity="0.45"/' + gt;
 
   let shape = '';
   if (productType === 'T-Shirt') {
     shape =
-      lt + 'path d="M 330 160 L 420 130 Q 500 185 580 130 L 670 160 L 840 290 L 760 400 L 680 340 L 680 870 L 320 870 L 320 340 L 240 400 L 160 290 Z" fill="url(#prodGrad)" stroke="' + c.stroke + '" stroke-width="6" stroke-linejoin="round"/' + gt +
-      lt + 'path d="M 420 130 Q 500 205 580 130" fill="none" stroke="' + c.stroke + '" stroke-width="10"/' + gt;
+      lt + 'ellipse cx="506" cy="908" rx="285" ry="22" fill="rgba(0,0,0,0.22)"/' + gt +
+      lt + 'path d="M 260 150 L 395 110 Q 500 185 605 110 L 740 150 L 925 320 L 825 450 L 745 375 L 745 900 L 255 900 L 255 375 L 175 450 L 75 320 Z" fill="url(#prodGrad)" stroke="' + c.stroke + '" stroke-width="5" stroke-linejoin="round"/' + gt +
+      lt + 'path d="M 395 110 Q 500 205 605 110" fill="none" stroke="' + c.stroke + '" stroke-width="12"/' + gt +
+      lt + 'path d="M 285 370 Q 305 630 280 885" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="16"/' + gt +
+      lt + 'path d="M 715 370 Q 695 630 720 885" fill="none" stroke="rgba(0,0,0,0.28)" stroke-width="18"/' + gt;
   } else if (productType === 'Hoodie') {
     shape =
-      lt + 'path d="M 310 175 L 400 135 L 600 135 L 690 175 L 860 330 L 780 430 L 695 360 L 695 880 L 305 880 L 305 360 L 220 430 L 140 330 Z" fill="url(#prodGrad)" stroke="' + c.stroke + '" stroke-width="6" stroke-linejoin="round"/' + gt +
-      lt + 'path d="M 385 140 Q 500 70 615 140 Q 585 225 500 225 Q 415 225 385 140 Z" fill="' + c.fill + '" stroke="' + c.stroke + '" stroke-width="8"/' + gt +
-      lt + 'path d="M 375 650 L 625 650 L 650 830 L 350 830 Z" fill="none" stroke="' + c.stroke + '" stroke-width="5"/' + gt;
+      lt + 'ellipse cx="506" cy="912" rx="295" ry="24" fill="rgba(0,0,0,0.24)"/' + gt +
+      lt + 'path d="M 250 165 L 385 118 L 615 118 L 750 165 L 930 355 L 835 470 L 750 390 L 750 905 L 250 905 L 250 390 L 165 470 L 70 355 Z" fill="url(#prodGrad)" stroke="' + c.stroke + '" stroke-width="5" stroke-linejoin="round"/' + gt +
+      lt + 'path d="M 370 125 Q 500 48 630 125 Q 595 225 500 225 Q 405 225 370 125 Z" fill="' + c.fill + '" stroke="' + c.stroke + '" stroke-width="8"/' + gt +
+      lt + 'path d="M 340 660 L 660 660 L 685 855 L 315 855 Z" fill="rgba(0,0,0,0.16)" stroke="' + c.stroke + '" stroke-width="5"/' + gt;
   } else if (productType === 'Sublimation Mug') {
     shape =
-      lt + 'ellipse cx="470" cy="765" rx="235" ry="28" fill="rgba(0,0,0,0.55)"/' + gt +
-      lt + 'path d="M 650 320 C 800 320, 800 680, 650 680" fill="none" stroke="' + c.fill + '" stroke-width="46" stroke-linecap="round"/' + gt +
-      lt + 'path d="M 650 320 C 800 320, 800 680, 650 680" fill="none" stroke="' + c.stroke + '" stroke-width="6"/' + gt +
-      lt + 'rect x="250" y="250" width="420" height="500" rx="28" fill="url(#prodGrad)" stroke="' + c.stroke + '" stroke-width="6"/' + gt +
-      lt + 'ellipse cx="460" cy="255" rx="205" ry="26" fill="' + c.stroke + '"/' + gt;
+      lt + 'rect x="200" y="750" width="540" height="36" rx="10" fill="#27272a" stroke="#3f3f46" stroke-width="3"/' + gt +
+      lt + 'ellipse cx="475" cy="792" rx="285" ry="22" fill="rgba(0,0,0,0.28)"/' + gt +
+      lt + 'path d="M 665 310 C 830 310, 830 690, 665 690" fill="none" stroke="' + c.fill + '" stroke-width="50" stroke-linecap="round"/' + gt +
+      lt + 'path d="M 665 310 C 830 310, 830 690, 665 690" fill="none" stroke="' + c.hi + '" stroke-width="10" stroke-linecap="round" opacity="0.45"/' + gt +
+      lt + 'rect x="235" y="240" width="450" height="515" rx="30" fill="url(#prodGrad)" stroke="' + c.stroke + '" stroke-width="5"/' + gt +
+      lt + 'rect x="260" y="260" width="40" height="475" rx="18" fill="rgba(255,255,255,0.18)"/' + gt +
+      lt + 'ellipse cx="460" cy="248" rx="220" ry="26" fill="' + c.stroke + '"/' + gt;
   } else if (productType === 'Baseball Cap') {
     shape =
-      lt + 'ellipse cx="500" cy="695" rx="280" ry="24" fill="rgba(0,0,0,0.5)"/' + gt +
-      lt + 'path d="M 240 540 C 240 270, 760 270, 760 540 Z" fill="url(#prodGrad)" stroke="' + c.stroke + '" stroke-width="6"/' + gt +
-      lt + 'path d="M 190 540 Q 500 640 810 540 Q 750 690 500 690 Q 250 690 190 540 Z" fill="' + c.fill + '" stroke="' + c.stroke + '" stroke-width="6"/' + gt +
-      lt + 'circle cx="500" cy="332" r="14" fill="' + c.stroke + '"/' + gt;
+      lt + 'ellipse cx="505" cy="745" rx="310" ry="24" fill="rgba(0,0,0,0.25)"/' + gt +
+      lt + 'path d="M 225 550 C 225 255, 775 255, 775 550 Z" fill="url(#prodGrad)" stroke="' + c.stroke + '" stroke-width="6"/' + gt +
+      lt + 'path d="M 175 550 Q 500 660 825 550 Q 760 715 500 715 Q 240 715 175 550 Z" fill="' + c.fill + '" stroke="' + c.stroke + '" stroke-width="6"/' + gt +
+      lt + 'circle cx="500" cy="322" r="14" fill="' + c.hi + '"/' + gt;
   } else if (productType === 'Die-Cut Sticker') {
     shape =
-      lt + 'circle cx="506" cy="512" r="332" fill="rgba(0,0,0,0.55)"/' + gt +
-      lt + 'circle cx="500" cy="500" r="330" fill="#ffffff" stroke="#d4d4d8" stroke-width="8"/' + gt +
-      lt + 'circle cx="500" cy="500" r="305" fill="url(#prodGrad)"/' + gt;
+      lt + 'ellipse cx="506" cy="840" rx="285" ry="22" fill="rgba(0,0,0,0.24)"/' + gt +
+      lt + 'circle cx="500" cy="490" r="340" fill="#ffffff" stroke="#e4e4e7" stroke-width="8"/' + gt +
+      lt + 'circle cx="500" cy="490" r="315" fill="url(#prodGrad)"/' + gt;
   } else if (productType === 'Tote Bag') {
     shape =
-      lt + 'path d="M 380 310 C 380 120, 620 120, 620 310" fill="none" stroke="' + c.fill + '" stroke-width="28" stroke-linecap="round"/' + gt +
-      lt + 'rect x="270" y="300" width="460" height="540" rx="14" fill="url(#prodGrad)" stroke="' + c.stroke + '" stroke-width="6"/' + gt;
+      lt + 'ellipse cx="506" cy="855" rx="250" ry="20" fill="rgba(0,0,0,0.24)"/' + gt +
+      lt + 'path d="M 375 300 C 375 110, 625 110, 625 300" fill="none" stroke="' + c.fill + '" stroke-width="28" stroke-linecap="round"/' + gt +
+      lt + 'rect x="255" y="290" width="490" height="555" rx="14" fill="url(#prodGrad)" stroke="' + c.stroke + '" stroke-width="6"/' + gt;
   } else if (productType === 'Phone Case') {
     shape =
-      lt + 'rect x="338" y="150" width="340" height="720" rx="54" fill="rgba(0,0,0,0.55)"/' + gt +
-      lt + 'rect x="330" y="140" width="340" height="720" rx="54" fill="url(#prodGrad)" stroke="' + c.stroke + '" stroke-width="8"/' + gt +
-      lt + 'rect x="365" y="180" width="110" height="125" rx="24" fill="#09090b" stroke="' + c.stroke + '" stroke-width="4"/' + gt +
-      lt + 'circle cx="400" cy="215" r="16" fill="#27272a"/' + gt +
-      lt + 'circle cx="400" cy="268" r="16" fill="#27272a"/' + gt +
-      lt + 'circle cx="445" cy="242" r="14" fill="#27272a"/' + gt;
+      lt + 'ellipse cx="506" cy="875" rx="195" ry="20" fill="rgba(0,0,0,0.24)"/' + gt +
+      lt + 'rect x="320" y="130" width="360" height="735" rx="56" fill="url(#prodGrad)" stroke="' + c.stroke + '" stroke-width="8"/' + gt +
+      lt + 'rect x="358" y="170" width="114" height="130" rx="24" fill="#09090b" stroke="' + c.stroke + '" stroke-width="4"/' + gt +
+      lt + 'circle cx="395" cy="208" r="16" fill="#27272a"/' + gt +
+      lt + 'circle cx="395" cy="264" r="16" fill="#27272a"/' + gt +
+      lt + 'circle cx="442" cy="236" r="14" fill="#27272a"/' + gt;
   }
 
   return (
     lt + 'svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" xmlns="' + SVG_NS + '"' + gt +
     lt + 'defs' + gt +
-    lt + 'radialGradient id="studioBg" cx="50%" cy="42%" r="68%"' + gt +
+    lt + 'radialGradient id="studioBg" cx="50%" cy="42%" r="72%"' + gt +
     lt + 'stop offset="0%" stop-color="' + c.bg1 + '"/' + gt +
     lt + 'stop offset="100%" stop-color="' + c.bg2 + '"/' + gt +
     lt + '/radialGradient' + gt +
-    lt + 'linearGradient id="prodGrad" x1="15%" y1="10%" x2="85%" y2="90%"' + gt +
+    lt + 'linearGradient id="prodGrad" x1="12%" y1="8%" x2="88%" y2="92%"' + gt +
     lt + 'stop offset="0%" stop-color="' + c.hi + '"/' + gt +
-    lt + 'stop offset="55%" stop-color="' + c.fill + '"/' + gt +
-    lt + 'stop offset="100%" stop-color="#09090b"/' + gt +
+    lt + 'stop offset="48%" stop-color="' + c.fill + '"/' + gt +
+    lt + 'stop offset="100%" stop-color="#070709"/' + gt +
     lt + '/linearGradient' + gt +
     lt + '/defs' + gt +
     lt + 'rect width="' + w + '" height="' + h + '" fill="url(#studioBg)"/' + gt +
+    bokeh +
     shape +
     lt + '/svg' + gt
   );
 }
+
 app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'Mag-upload muna ng logo/design file.' });
@@ -347,15 +356,16 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
         .png()
         .toBuffer();
     } else {
-      const placementMap = {
-        'T-Shirt': { box: 320, cx: 500, cy: 430 },
-        'Hoodie': { box: 300, cx: 500, cy: 445 },
-        'Sublimation Mug': { box: 330, cx: 460, cy: 500 },
-        'Baseball Cap': { box: 205, cx: 500, cy: 445 },
-        'Die-Cut Sticker': { box: 490, cx: 500, cy: 500 },
-        'Tote Bag': { box: 350, cx: 500, cy: 565 },
-        'Phone Case': { box: 265, cx: 500, cy: 510 }
+            const placementMap = {
+        'T-Shirt': { box: 265, cx: 500, cy: 435 },
+        'Hoodie': { box: 250, cx: 500, cy: 455 },
+        'Sublimation Mug': { box: 310, cx: 460, cy: 500 },
+        'Baseball Cap': { box: 195, cx: 500, cy: 445 },
+        'Die-Cut Sticker': { box: 460, cx: 500, cy: 490 },
+        'Tote Bag': { box: 330, cx: 500, cy: 565 },
+        'Phone Case': { box: 250, cx: 500, cy: 510 }
       };
+
       const pos = placementMap[mockupType] || placementMap['T-Shirt'];
       const scaledBox = Math.round(pos.box * logoScale);
       const top = Math.round(pos.cy - scaledBox / 2);
@@ -373,43 +383,54 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
         .toBuffer();
     }
 
-    let svgLayers = '';
+        let svgLayers = '';
 
     if (addWatermark === 'true') {
       svgLayers +=
         lt + 'defs' + gt +
-        lt + 'pattern id="wm" width="320" height="220" patternUnits="userSpaceOnUse" patternTransform="rotate(-25)"' + gt +
-        lt + 'text x="10" y="50" fill="rgba(255,255,255,0.22)" font-family="Arial, sans-serif" font-size="20" font-weight="bold"' + gt + '© TOD/' + appConfig.brandName.toUpperCase() + lt + '/text' + gt +
-        lt + 'text x="40" y="130" fill="rgba(220,20,60,0.24)" font-family="Arial, sans-serif" font-size="16" font-weight="bold"' + gt + 'DRAGONTHORNART STUDIO' + lt + '/text' + gt +
+        lt + 'pattern id="wm" width="520" height="360" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"' + gt +
+        lt + 'text x="20" y="90" fill="rgba(165,165,165,0.28)" font-family="Arial, sans-serif" font-size="22" font-weight="bold" letter-spacing="1"' + gt + 'DRAGONTHORNART - FREE SAMPLE' + lt + '/text' + gt +
         lt + '/pattern' + gt +
         lt + '/defs' + gt +
-        lt + 'rect width="100%" height="100%" fill="url(#wm)" /' + gt;
+        lt + 'rect width="100%" height="100%" fill="url(#wm)" /' + gt +
+        lt + 'text x="' + (w - 28) + '" y="' + (h - 24) + '" text-anchor="end" fill="#ffffff" stroke="#000000" stroke-width="1" paint-order="stroke" font-family="Arial, sans-serif" font-size="22" font-weight="bold" opacity="0.95"' + gt + '© TOD/DRAGONTHORNART' + lt + '/text' + gt;
+    }
+
+    const compositeList = [];
+    if (svgLayers) {
+      const svgStr = lt + 'svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" xmlns="' + SVG_NS + '"' + gt + svgLayers + lt + '/svg' + gt;
+      compositeList.push({ input: Buffer.from(svgStr), top: 0, left: 0 });
     }
 
     if (addCircleBadge === 'true') {
-      const r = Math.max(48, Math.round(w * 0.065));
-      const cx = w - r - Math.round(w * 0.03);
-      const cy = h - r - Math.round(h * 0.03);
-      const fontSize = Math.round(r * 0.42);
-      const subSize = Math.round(r * 0.18);
-
-      svgLayers +=
-        lt + 'g' + gt +
-        lt + 'circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#140709" stroke="#dc143c" stroke-width="' + Math.max(3, Math.round(r * 0.08)) + '" /' + gt +
-        lt + 'circle cx="' + cx + '" cy="' + cy + '" r="' + (r - 6) + '" fill="none" stroke="#ffd700" stroke-width="1.5" stroke-dasharray="4 3" /' + gt +
-        lt + 'text x="' + cx + '" y="' + (cy - 2) + '" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-size="' + fontSize + '" font-weight="bold"' + gt + 'TOD' + lt + '/text' + gt +
-        lt + 'text x="' + cx + '" y="' + (cy + subSize + 6) + '" text-anchor="middle" fill="#ff4d6d" font-family="Arial, sans-serif" font-size="' + subSize + '" font-weight="bold"' + gt + 'OFFICIAL' + lt + '/text' + gt +
-        lt + '/g' + gt;
+      const badgeSize = Math.max(125, Math.round(w * 0.145));
+      const pad = Math.round(w * 0.025);
+      if (appConfig.iconUrl && appConfig.iconUrl.startsWith('http')) {
+        try {
+          const iconResp = await axios.get(appConfig.iconUrl, { responseType: 'arraybuffer', timeout: 8000 });
+          const circleMask = Buffer.from(
+            lt + 'svg width="' + badgeSize + '" height="' + badgeSize + '" xmlns="' + SVG_NS + '"' + gt +
+            lt + 'circle cx="' + (badgeSize / 2) + '" cy="' + (badgeSize / 2) + '" r="' + (badgeSize / 2) + '" fill="#fff"/' + gt +
+            lt + '/svg' + gt
+          );
+          const badgeImg = await sharp(Buffer.from(iconResp.data))
+            .resize(badgeSize, badgeSize, { fit: 'cover' })
+            .composite([{ input: circleMask, blend: 'dest-in' }])
+            .png()
+            .toBuffer();
+          compositeList.push({ input: badgeImg, top: pad, left: pad });
+        } catch (bErr) {}
+      }
     }
 
     const isTransparentExport = mockupType === 'Transparent PNG Only' && addWatermark !== 'true' && addCircleBadge !== 'true';
-    if (svgLayers) {
-      const svgStr = lt + 'svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" xmlns="' + SVG_NS + '"' + gt + svgLayers + lt + '/svg' + gt;
+    if (compositeList.length > 0) {
       composedBuffer = await sharp(composedBuffer)
-        .composite([{ input: Buffer.from(svgStr), top: 0, left: 0 }])
+        .composite(compositeList)
         .png()
         .toBuffer();
     }
+
 
     if (!isTransparentExport) {
       composedBuffer = await sharp(composedBuffer).jpeg({ quality: 90 }).toBuffer();
@@ -723,6 +744,8 @@ function buildPage(iconUrl) {
     'function copyTxt(id){const el=document.getElementById(id);el.select();navigator.clipboard.writeText(el.value);alert(\'Copied to clipboard!\');}',
     'async function shareSocial(id){const txt=document.getElementById(id).value;if(navigator.share){try{await navigator.share({title:\'DragonThornArt Studio\',text:txt});}catch(e){}}else{copyTxt(id);}}',
     'async function verifyGumroad(){const key=document.getElementById(\'licenseInput\').value;const st=document.getElementById(\'licenseStatus\');st.textContent=\'Verifying Gumroad License...\';const r=await fetch(\'/api/verify-license\',{method:\'POST\',headers:{\'Content-Type\':\'application/json\'},body:JSON.stringify({licenseKey:key})});const d=await r.json();st.textContent=d.valid?d.message:d.error;}',
+        'function postToPin(imgUrl,descId){const txt=encodeURIComponent(document.getElementById(descId).value);const media=encodeURIComponent(imgUrl.startsWith(\'http\')?imgUrl:window.location.href);const u=[\'https:\',\'\',\'www.\'+\'pinterest.com\',\'pin\',\'create\',\'button\',\'?url=\'+encodeURIComponent(window.location.href)+\'&media=\'+media+\'&description=\'+txt].join(\'/\');window.open(u,\'_blank\');}',
+    'function postToX(descId){const txt=encodeURIComponent(document.getElementById(descId).value);const u=[\'https:\',\'\',\'x.com\',\'intent\',\'tweet?text=\'+txt].join(\'/\');window.open(u,\'_blank\');}',
     'async function loadState(){const res=await fetch(\'/api/state\');const data=await res.json();document.getElementById(\'headerIcon\').src=data.config.iconUrl;document.getElementById(\'envBadges\').innerHTML=\'<span class="pill">Cloudinary: \'+(data.envCheck.cloudinary?\'Connected\':\'Missing\')+\'</span><span class="pill">AI Copy: \'+(data.envCheck.gemini?\'Gemini Active\':\'Built-in Active\')+\'</span>\';document.getElementById(\'galleryGrid\').innerHTML=data.gallery.map(item=>\'<div class="card gallery-card"><img src="\'+item.url+\'" alt="\'+item.title+\'"/><h3 style="margin-top:10px;font-size:1rem;">\'+item.title+\'</h3><span class="pill">\'+item.type+\'</span>\'+(item.badge?\'<span class="pill">TOD Badge</span>\':\'\')+(item.sizeKB?\'<span class="pill">\'+item.sizeKB+\' KB</span>\':\'\')+\'<br/><a href="\'+item.url+\'" download="\'+item.title+\'.jpg" target="_blank" class="btn-dl">Download Mockup</a></div>\').join(\'\');document.getElementById(\'auditList\').innerHTML=data.auditLogs.map(l=>\'<div class="audit-item">[\'+l.time.split(\'T\')[1].slice(0,8)+\'] <b>\'+l.event+\'</b> — IP: \'+l.ip+\'</div>\').join(\'\');}',
     'document.getElementById(\'mockupForm\').addEventListener(\'submit\',async(e)=>{e.preventDefault();const st=document.getElementById(\'genStatus\');const resBox=document.getElementById(\'genResult\');st.textContent=\'Processing Transparent BG, 3D Mockup, UGC Ad & Social Pack...\';resBox.innerHTML=\'\';const fd=new FormData(e.target);fd.append(\'removeBg\',document.getElementById(\'genRemoveBg\').checked);fd.append(\'generateAiCopy\',document.getElementById(\'genAiCopy\').checked);fd.append(\'addCircleBadge\',document.getElementById(\'genBadge\').checked);fd.append(\'addWatermark\',document.getElementById(\'genWm\').checked);fd.append(\'syncShopify\',document.getElementById(\'genShopify\').checked);const r=await fetch(\'/api/process-mockup\',{method:\'POST\',body:fd});const d=await r.json();if(d.success){st.textContent=d.mode+\' • \'+d.item.type+\' (\'+d.item.sizeKB+\' KB)\';let html=\'<div class="grid-2"><div class="card gallery-card"><img src="\'+d.item.url+\'"/><br/><a href="\'+d.item.url+\'" download="\'+d.item.title+\'.\'+d.ext+\'" class="btn-dl">Download Mockup (\'+d.item.sizeKB+\' KB)</a>\';if(d.transparentPngUri){html+=\'<a href="\'+d.transparentPngUri+\'" download="\'+d.item.title+\'_Transparent.png" class="btn-sec">Download Transparent PNG</a>\';}html+=\'</div>\';if(d.aiCopy){html+=\'<div class="card"><h2>AI Listing, UGC Ad Script &amp; Social Media Pack</h2><label>Catchy Tagline</label><input type="text" id="aiTagline" value="\'+d.aiCopy.tagline.replace(/"/g,\'&quot;\')+\'"/><button type="button" class="btn-sec" onclick="copyTxt(\\\'aiTagline\\\')">Copy Tagline</button><label>Product Description</label><textarea id="aiDesc" rows="3">\'+d.aiCopy.description+\'</textarea><button type="button" class="btn-sec" onclick="copyTxt(\\\'aiDesc\\\')">Copy Description</button><label>13 SEO Tags</label><textarea id="aiTags" rows="2">\'+d.aiCopy.tags+\'</textarea><button type="button" class="btn-sec" onclick="copyTxt(\\\'aiTags\\\')">Copy Tags</button><label>3 Viral UGC Ad Hooks</label><textarea id="aiHooks" rows="3">\'+d.aiCopy.ugcHooks+\'</textarea><button type="button" class="btn-sec" onclick="copyTxt(\\\'aiHooks\\\')">Copy Hooks</button><label>15s UGC Video Ad Script</label><textarea id="aiScript" rows="4">\'+d.aiCopy.ugcScript+\'</textarea><button type="button" class="btn-sec" onclick="copyTxt(\\\'aiScript\\\')">Copy Script</button><label>Social Media Caption &amp; Hashtags</label><textarea id="aiSocial" rows="3">\'+d.aiCopy.socialPost+\'</textarea><button type="button" class="btn-sec" onclick="copyTxt(\\\'aiSocial\\\')">Copy Post</button><button type="button" class="btn-dl" onclick="shareSocial(\\\'aiSocial\\\')">Share to Social Media</button></div>\';}html+=\'</div>\';resBox.innerHTML=html;if(d.mode===\'Owner Admin Mode\')loadState();}else{st.textContent=\'Error: \'+d.error;}});',
     'document.getElementById(\'iconForm\').addEventListener(\'submit\',async(e)=>{e.preventDefault();const st=document.getElementById(\'iconStatus\');st.textContent=\'Updating icon...\';const r=await fetch(\'/api/update-icon\',{method:\'POST\',body:new FormData(e.target)});const d=await r.json();if(d.success){document.getElementById(\'headerIcon\').src=d.iconUrl;st.textContent=\'App Icon Updated!\';}else{st.textContent=\'Error: \'+d.error;}});',
