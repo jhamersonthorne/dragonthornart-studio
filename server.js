@@ -121,8 +121,15 @@ async function generateSuperAiCopy(imageBuffer, mimeType, title, mockupType, gar
     const prompt = 'Analyze this artwork titled "' + title + '" for a "' + garmentColor + ' ' + mockupType + '" product. Write UGC and Social Media content in ' + (isTaglish ? 'natural Filipino Taglish' : 'punchy English') + '. Return ONLY valid JSON with exact keys: "tagline", "description", "tags", "ugcHooks", "ugcScript", and "socialPost". No markdown.';
         const gemUrl = ['https:', '', 'generativelanguage.' + 'googleapis.com', 'v1beta', 'models', 'gemini-2.0-flash:generateContent?key='].join('/') + GEMINI_API_KEY;
 
-      contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType || 'image/png', data: b64 } }] }]
+          const resp = await axios.post(gemUrl, {
+      contents: [{
+        parts: [
+          { text: prompt },
+          { inline_data: { mime_type: mimeType || 'image/png', data: b64 } }
+        ]
+      }]
     }, { timeout: 15000 });
+
 
     const rawText = resp.data.candidates[0].content.parts[0].text || '';
     const parsed = JSON.parse(rawText.replace(/```json/gi, '').replace(/```/g, '').trim());
