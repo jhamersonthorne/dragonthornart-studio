@@ -418,7 +418,7 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
         .toBuffer();
         } else {
     const placementMap = {
-            'T-Shirt': { box: 370, cx: 500, cy: 430 },
+      'T-Shirt': { box: 370, cx: 500, cy: 430 },
       'Hoodie': { box: 230, cx: 500, cy: 455 },
       'Sublimation Mug': { box: 190, cx: 455, cy: 500 },
       'Baseball Cap': { box: 195, cx: 500, cy: 445 },
