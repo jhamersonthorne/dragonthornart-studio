@@ -447,9 +447,22 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
     const pos = placementMap[mockupType] || placementMap['T-Shirt'];
     const scaledBox = Math.round(pos.box * logoScale);
     const top = Math.round(pos.cy - scaledBox / 2);
-    const left = Math.round(pos.cx - scaledBox / 2);
+        const cleanLogoRaw = await sharp(workingLogoBuffer)
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const ld = cleanLogoRaw.data;
+    const lbr = ld[0], lbg = ld[1], lbb = ld[2];
+    for (let i = 0; i < ld.length; i += 4) {
+      const dist = Math.abs(ld[i] - lbr) + Math.abs(ld[i + 1] - lbg) + Math.abs(ld[i + 2] - lbb);
+      const lum = 0.299 * ld[i] + 0.587 * ld[i + 1] + 0.114 * ld[i + 2];
+      if (dist < 45 && lum > 215) ld[i + 3] = 0;
+    }
+    const transparentLogo = await sharp(ld, {
+      raw: { width: cleanLogoRaw.info.width, height: cleanLogoRaw.info.height, channels: 4 }
+    }).trim().png().toBuffer();
 
-    const resizedLogo = await sharp(workingLogoBuffer)
+    const resizedLogo = await sharp(transparentLogo)
       .resize(scaledBox, scaledBox, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
       .png()
       .toBuffer();
@@ -473,42 +486,22 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
           .raw()
           .toBuffer({ resolveWithObject: true });
 
-                const W = info.width;
-        const H = info.height;
-        const total = W * H;
-        const bgMask = new Uint8Array(total);
-        const queue = new Int32Array(total);
-        let head = 0, tail = 0;
-
-                 const isEdge = (a, b) => {
-          const pa = a * 4, pb = b * 4;
-          return Math.abs(data[pa] - data[pb]) + Math.abs(data[pa + 1] - data[pb + 1]) + Math.abs(data[pa + 2] - data[pb + 2]) > 2;
-        };
-
-        const seeds = [0, W - 1, (H - 1) * W, total - 1];
-        for (const s of seeds) {
-          bgMask[s] = 1;
-          queue[tail++] = s;
+        const W = info.width, H = info.height;
+        const br = data[0], bg = data[1], bb = data[2];
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4;
+            const inOuterMargin = x < 95 || x > W - 95 || y < 55 || y > H - 45;
+            const cornerDist = Math.abs(data[i] - br) + Math.abs(data[i + 1] - bg) + Math.abs(data[i + 2] - bb);
+            if (inOuterMargin && cornerDist < 38) continue;
+            const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
+            const shade = Math.min(1, lum * 1.04);
+            data[i] = Math.round(tr * shade);
+            data[i + 1] = Math.round(tg * shade);
+            data[i + 2] = Math.round(tb * shade);
+          }
         }
 
-        while (head < tail) {
-          const cur = queue[head++];
-          const x = cur % W;
-          const y = (cur - x) / W;
-          if (x > 0 && !bgMask[cur - 1] && !isEdge(cur, cur - 1)) { bgMask[cur - 1] = 1; queue[tail++] = cur - 1; }
-          if (x < W - 1 && !bgMask[cur + 1] && !isEdge(cur, cur + 1)) { bgMask[cur + 1] = 1; queue[tail++] = cur + 1; }
-          if (y > 0 && !bgMask[cur - W] && !isEdge(cur, cur - W)) { bgMask[cur - W] = 1; queue[tail++] = cur - W; }
-          if (y < H - 1 && !bgMask[cur + W] && !isEdge(cur, cur + W)) { bgMask[cur + W] = 1; queue[tail++] = cur + W; }
-        }
-       for (let idx = 0; idx < total; idx++) {
-          if (bgMask[idx]) continue;
-          const i = idx * 4;
-          const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
-          const shade = Math.min(1, lum * 1.05);
-          data[i] = Math.round(tr * shade);
-          data[i + 1] = Math.round(tg * shade);
-          data[i + 2] = Math.round(tb * shade);
-        }
 
         baseBuf = await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
           .png()
