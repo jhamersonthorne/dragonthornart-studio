@@ -446,8 +446,9 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
 
     const pos = placementMap[mockupType] || placementMap['T-Shirt'];
     const scaledBox = Math.round(pos.box * logoScale);
-    const top = Math.round(pos.cy - scaledBox / 2);
-      const cleanLogoRaw = await sharp(workingLogoBuffer)
+    const top = Math.round(pos.cy - scaledBox / 2);    
+      const left = Math.round(pos.cx - scaledBox / 2);
+const cleanLogoRaw = await sharp(workingLogoBuffer)
       .ensureAlpha()
       .raw()
       .toBuffer({ resolveWithObject: true });
