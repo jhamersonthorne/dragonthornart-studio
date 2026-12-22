@@ -473,18 +473,7 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
           .raw()
           .toBuffer({ resolveWithObject: true });
 
-        const br = data[0], bg = data[1], bb = data[2];
-        for (let i = 0; i < data.length; i += 4) {
-          const r = data[i], g = data[i + 1], b = data[i + 2];
-          const bgDist = Math.abs(r - br) + Math.abs(g - bg) + Math.abs(b - bb);
-          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-          if (bgDist > 18 && lum > 0.72) {
-            const shade = Math.min(1, lum * 1.05);
-            data[i] = Math.round(tr * shade);
-            data[i + 1] = Math.round(tg * shade);
-            data[i + 2] = Math.round(tb * shade);
-          }
-        }
+        
         baseBuf = await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
           .png()
           .toBuffer();
