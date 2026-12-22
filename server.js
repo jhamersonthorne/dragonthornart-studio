@@ -483,7 +483,7 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
         const br = data[0], bg = data[1], bb = data[2];
         const isBgColor = (idx) => {
           const p = idx * 4;
-return Math.abs(data[p] - br) + Math.abs(data[p + 1] - bg) + Math.abs(data[p + 2] - bb) < 6;};
+           return Math.abs(data[p] - br) + Math.abs(data[p + 1] - bg) + Math.abs(data[p + 2] - bb) < < 14;};
 
         const seeds = [0, W - 1, (H - 1) * W, total - 1];
         for (const s of seeds) {
