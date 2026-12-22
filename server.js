@@ -204,6 +204,12 @@ app.post('/api/verify-license', async (req, res) => {
         tier: gumRes.data.purchase.variants || 'Pro Subscriber',
         message: 'Verified Gumroad Subscriber! Unlocked Pro features.'
       });
+          }
+    res.status(403).json({ valid: false, error: 'Invalid or expired Gumroad License Key.' });
+  } catch (err) {
+    res.status(400).json({ valid: false, error: 'Verification error: ' + err.message });
+  }
+});
      function buildProductBaseSvg(productType, garmentColor, w, h) {
   const colorMap = {
     'Obsidian Black': { fill: '#121215', hi: '#2b2b30', stroke: '#222226', bg1: '#f5efe8', bg2: '#e2d7c8' },
