@@ -416,33 +416,93 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
         .composite([{ input: resizedLogo, top: top, left: left }])
         .png()
         .toBuffer();
-      } else {
-            const placementMap = {
-        'T-Shirt': { box: 265, cx: 500, cy: 435 },
-        'Hoodie': { box: 250, cx: 500, cy: 455 },
-        'Sublimation Mug': { box: 310, cx: 460, cy: 500 },
-        'Baseball Cap': { box: 195, cx: 500, cy: 445 },
-        'Die-Cut Sticker': { box: 460, cx: 500, cy: 490 },
-        'Tote Bag': { box: 330, cx: 500, cy: 565 },
-        'Phone Case': { box: 250, cx: 500, cy: 510 }
-      };
+        } else {
+    const placementMap = {
+      'T-Shirt': { box: 265, cx: 500, cy: 435 },
+      'Hoodie': { box: 230, cx: 500, cy: 455 },
+      'Sublimation Mug': { box: 190, cx: 455, cy: 500 },
+      'Baseball Cap': { box: 195, cx: 500, cy: 445 },
+      'Die-Cut Sticker': { box: 460, cx: 500, cy: 490 },
+      'Tote Bag': { box: 280, cx: 500, cy: 565 },
+      'Phone Case': { box: 250, cx: 500, cy: 510 }
+    };
 
-      const pos = placementMap[mockupType] || placementMap['T-Shirt'];
-      const scaledBox = Math.round(pos.box * logoScale);
-      const top = Math.round(pos.cy - scaledBox / 2);
-      const left = Math.round(pos.cx - scaledBox / 2);
+    const templateFiles = {
+      'T-Shirt': 'tshirt.png',
+      'Hoodie': 'hoodie.png',
+      'Sublimation Mug': 'mug.png',
+      'Baseball Cap': 'cap.png'
+    };
 
-      const baseSvg = buildProductBaseSvg(mockupType, garmentColor, w, h);
-      const resizedLogo = await sharp(workingLogoBuffer)
-        .resize(scaledBox, scaledBox, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    const colorHexMap = {
+      'Obsidian Black': '#22242A',
+      'Studio White': '#FFFFFF',
+      'Crimson Red': '#8B1A26',
+      'Royal Navy': '#1E2F52',
+      'Charcoal Gray': '#4A4E54',
+      'Forest Emerald': '#1F4733',
+      'Royal Gold': '#C59B27'
+    };
+
+    const pos = placementMap[mockupType] || placementMap['T-Shirt'];
+    const scaledBox = Math.round(pos.box * logoScale);
+    const top = Math.round(pos.cy - scaledBox / 2);
+    const left = Math.round(pos.cx - scaledBox / 2);
+
+    const resizedLogo = await sharp(workingLogoBuffer)
+      .resize(scaledBox, scaledBox, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .png()
+      .toBuffer();
+
+    const tplFile = templateFiles[mockupType];
+    if (tplFile) {
+      let baseBuf = await sharp(templatePath.join(__dirname, tplFile))
+        .resize(1000, 1000, { fit: 'cover' })
         .png()
         .toBuffer();
 
+      const hex = colorHexMap[garmentColor] || '#FFFFFF';
+      if (hex !== '#FFFFFF') {
+        const cleanHex = hex.replace('#', '');
+        const tr = parseInt(cleanHex.slice(0, 2), 16);
+        const tg = parseInt(cleanHex.slice(2, 4), 16);
+        const tb = parseInt(cleanHex.slice(4, 6), 16);
+
+        const { data, info } = await sharp(baseBuf)
+          .ensureAlpha()
+          .raw()
+          .toBuffer({ resolveWithObject: true });
+
+        const br = data[0], bg = data[1], bb = data[2];
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          const bgDist = Math.abs(r - br) + Math.abs(g - bg) + Math.abs(b - bb);
+          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+          if (bgDist > 18 && lum > 0.72) {
+            const shade = Math.min(1, lum * 1.05);
+            data[i] = Math.round(tr * shade);
+            data[i + 1] = Math.round(tg * shade);
+            data[i + 2] = Math.round(tb * shade);
+          }
+        }
+        baseBuf = await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
+          .png()
+          .toBuffer();
+      }
+
+      composedBuffer = await sharp(baseBuf)
+        .composite([{ input: resizedLogo, top, left }])
+        .png()
+        .toBuffer();
+    } else {
+      const baseSvg = buildProductBaseSvg(mockupType, garmentColor, w, h);
       composedBuffer = await sharp(Buffer.from(baseSvg))
-        .composite([{ input: resizedLogo, top: top, left: left }])
+        .composite([{ input: resizedLogo, top, left }])
         .png()
         .toBuffer();
     }
+  }
+
       let svgLayers = '';
 
     if (addWatermark === 'true') {
