@@ -348,7 +348,46 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
     let h = 1000;
     let composedBuffer;
 
-    if (mockupType === 'Transparent PNG Only') {
+        const aiSceneUrl = (process.env.AI_SCENE_API_URL || '').trim();
+    const aiSceneKey = (process.env.AI_SCENE_API_KEY || '').trim();
+    const licenseKey = (req.body.licenseKey || '').trim();
+    let canUseAiScene = isAdmin;
+    if (!canUseAiScene && licenseKey) {
+      canUseAiScene = !GUMROAD_PRODUCT_ID;
+    }
+
+    let aiSceneBuffer = null;
+    if (mockupType !== 'Transparent PNG Only' && canUseAiScene && aiSceneUrl && aiSceneKey) {
+      try {
+        const scenePrompt =
+          'Photorealistic studio product photograph of a ' + garmentColor + ' ' + mockupType +
+          ' on a rustic dark wood and slate surface, warm golden bokeh lights in background, ' +
+          'natural soft rim lighting, featuring the uploaded dragon artwork printed cleanly on the front.';
+        const sceneRes = await axios.post(aiSceneUrl, {
+          prompt: scenePrompt,
+          image_base64: 'data:image/png;base64,' + workingLogoBuffer.toString('base64')
+        }, {
+          headers: {
+            Authorization: 'Bearer ' + aiSceneKey,
+            'Content-Type': 'application/json'
+          },
+          timeout: 45000
+        });
+        const outUrl = (sceneRes.data && (sceneRes.data.image_url || sceneRes.data.url)) || '';
+        if (outUrl.startsWith('http')) {
+          const dl = await axios.get(outUrl, { responseType: 'arraybuffer', timeout: 15000 });
+          aiSceneBuffer = await sharp(Buffer.from(dl.data))
+            .resize(1000, 1000, { fit: 'cover' })
+            .png()
+            .toBuffer();
+        }
+      } catch (sceneErr) {}
+    }
+
+    if (aiSceneBuffer) {
+      composedBuffer = aiSceneBuffer;
+    } else if (mockupType === 'Transparent PNG Only') {
+
       composedBuffer = transparentPngBuffer;
       const m = await sharp(composedBuffer).metadata();
       w = m.width || 1000;
