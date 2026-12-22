@@ -416,7 +416,7 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
         .composite([{ input: resizedLogo, top: top, left: left }])
         .png()
         .toBuffer();
-    } else {
+      } else {
             const placementMap = {
         'T-Shirt': { box: 265, cx: 500, cy: 435 },
         'Hoodie': { box: 250, cx: 500, cy: 455 },
@@ -443,8 +443,7 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
         .png()
         .toBuffer();
     }
-
-        let svgLayers = '';
+      let svgLayers = '';
 
     if (addWatermark === 'true') {
       svgLayers +=
