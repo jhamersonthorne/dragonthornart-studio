@@ -473,7 +473,47 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
           .raw()
           .toBuffer({ resolveWithObject: true });
 
-        
+                const W = info.width;
+        const H = info.height;
+        const total = W * H;
+        const bgMask = new Uint8Array(total);
+        const queue = new Int32Array(total);
+        let head = 0, tail = 0;
+
+        const br = data[0], bg = data[1], bb = data[2];
+        const isBgColor = (idx) => {
+          const p = idx * 4;
+          return Math.abs(data[p] - br) + Math.abs(data[p + 1] - bg) + Math.abs(data[p + 2] - bb) < 26;
+        };
+
+        const seeds = [0, W - 1, (H - 1) * W, total - 1];
+        for (const s of seeds) {
+          if (!bgMask[s] && isBgColor(s)) {
+            bgMask[s] = 1;
+            queue[tail++] = s;
+          }
+        }
+
+        while (head < tail) {
+          const cur = queue[head++];
+          const x = cur % W;
+          const y = (cur - x) / W;
+          if (x > 0 && !bgMask[cur - 1] && isBgColor(cur - 1)) { bgMask[cur - 1] = 1; queue[tail++] = cur - 1; }
+          if (x < W - 1 && !bgMask[cur + 1] && isBgColor(cur + 1)) { bgMask[cur + 1] = 1; queue[tail++] = cur + 1; }
+          if (y > 0 && !bgMask[cur - W] && isBgColor(cur - W)) { bgMask[cur - W] = 1; queue[tail++] = cur - W; }
+          if (y < H - 1 && !bgMask[cur + W] && isBgColor(cur + W)) { bgMask[cur + W] = 1; queue[tail++] = cur + W; }
+        }
+
+        for (let idx = 0; idx < total; idx++) {
+          if (bgMask[idx]) continue;
+          const i = idx * 4;
+          const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
+          const shade = Math.min(1, lum * 1.05);
+          data[i] = Math.round(tr * shade);
+          data[i + 1] = Math.round(tg * shade);
+          data[i + 2] = Math.round(tb * shade);
+        }
+
         baseBuf = await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
           .png()
           .toBuffer();
