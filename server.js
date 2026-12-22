@@ -9,6 +9,13 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+const templatePath = require('path');
+
+app.get('/templates/:file', (req, res) => {
+  const allowed = ['tshirt.png', 'hoodie.png', 'mug.png', 'cap.png'];
+  if (!allowed.includes(req.params.file)) return res.status(404).end();
+  res.sendFile(templatePath.join(__dirname, req.params.file));
+});
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
