@@ -289,7 +289,7 @@ app.post('/api/verify-license', async (req, res) => {
     bokeh +
     shape +
     lt + '/svg' + gt
-  );
+  ); 
 }
 
 app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
