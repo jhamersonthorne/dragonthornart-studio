@@ -482,7 +482,7 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
 
                  const isEdge = (a, b) => {
           const pa = a * 4, pb = b * 4;
-          return Math.abs(data[pa] - data[pb]) + Math.abs(data[pa + 1] - data[pb + 1]) + Math.abs(data[pa + 2] - data[pb + 2]) > 5;
+          return Math.abs(data[pa] - data[pb]) + Math.abs(data[pa + 1] - data[pb + 1]) + Math.abs(data[pa + 2] - data[pb + 2]) > 2;
         };
 
         const seeds = [0, W - 1, (H - 1) * W, total - 1];
