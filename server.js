@@ -532,7 +532,7 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
           data[i + 2] = Math.round(tb * shade);
         }
       }
-            if (mockupType === 'Sublimation Mug') { const br = data[0], bg = data[1], bb = data[2]; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; const d = Math.abs(data[i] - br) + Math.abs(data[i + 1] - bg) + Math.abs(data[i + 2] - bb); const inHandleHole = x > 712 && x < 910 && y > 305 && y < 665; const underHandle = x > 700 && y > 735; const leftCorner = x < 165 && y > 700; if (y > 868 || underHandle || leftCorner || (inHandleHole && d < 32)) data[i + 3] = 0; } }
+                  if (mockupType === 'Sublimation Mug') { const br = data[0], bg = data[1], bb = data[2]; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; const d = Math.abs(data[i] - br) + Math.abs(data[i + 1] - bg) + Math.abs(data[i + 2] - bb); const inBody = x >= 166 && x <= 700 && y >= 158 && y <= 858; const inHandle = x > 695 && x <= 956 && y >= 246 && y <= 728; const inHandleHole = x >= 712 && x <= 908 && y >= 306 && y <= 664 && d < 36; if ((!inBody && !inHandle) || inHandleHole) data[i + 3] = 0; } } { const aCopy = new Uint8Array(W * H); for (let k = 0; k < W * H; k++) aCopy[k] = data[k * 4 + 3]; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const k = y * W + x; if (aCopy[k] === 255 && (!aCopy[k - 1] || !aCopy[k + 1] || !aCopy[k - W] || !aCopy[k + W])) data[k * 4 + 3] = 140; } }
       const cutoutProduct = await sharp(data, { raw: { width: W, height: H, channels: 4 } })
         .resize(900, 900, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
         .png()
