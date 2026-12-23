@@ -476,7 +476,6 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
         .toBuffer();
 
       const hex = colorHexMap[garmentColor] || '#FFFFFF';
-      if (hex !== '#FFFFFF') {
         const cleanHex = hex.replace('#', '');
         const tr = parseInt(cleanHex.slice(0, 2), 16);
         const tg = parseInt(cleanHex.slice(2, 4), 16);
@@ -527,7 +526,7 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
         .toBuffer();
     }
 
-      let svgLayers = '';
+      { let svgLayers = '';
 
     if (addWatermark === 'true') {
       svgLayers +=
