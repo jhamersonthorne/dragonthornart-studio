@@ -468,7 +468,7 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
       .png()
       .toBuffer();
 
-    const tplFile = templateFiles[mockupType];
+        const tplFile = templateFiles[mockupType];
     if (tplFile) {
       let baseBuf = await sharp(templatePath.join(__dirname, tplFile))
         .resize(1000, 1000, { fit: 'cover' })
@@ -476,24 +476,24 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
         .toBuffer();
 
       const hex = colorHexMap[garmentColor] || '#FFFFFF';
-        const cleanHex = hex.replace('#', '');
-        const tr = parseInt(cleanHex.slice(0, 2), 16);
-        const tg = parseInt(cleanHex.slice(2, 4), 16);
-        const tb = parseInt(cleanHex.slice(4, 6), 16);
+      const cleanHex = hex.replace('#', '');
+      const tr = parseInt(cleanHex.slice(0, 2), 16);
+      const tg = parseInt(cleanHex.slice(2, 4), 16);
+      const tb = parseInt(cleanHex.slice(4, 6), 16);
 
-        const { data, info } = await sharp(baseBuf)
-          .ensureAlpha()
-          .raw()
-          .toBuffer({ resolveWithObject: true });
+      const { data, info } = await sharp(baseBuf)
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
 
-        const W = info.width, H = info.height;
-              const bgRaw = await sharp(templatePath.join(__dirname, 'bg.png'))
+      const W = info.width, H = info.height;
+      const bgRaw = await sharp(templatePath.join(__dirname, 'bg.png'))
         .resize(W, H, { fit: 'cover' })
         .ensureAlpha()
         .raw()
         .toBuffer();
 
-              if (hex !== '#FFFFFF') {
+      if (hex !== '#FFFFFF') {
         for (let i = 0; i < data.length; i += 4) {
           const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
           const shade = Math.min(1, lum * 1.04);
@@ -514,6 +514,7 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
         .composite([{ input: productCard, top: cardOffset, left: cardOffset }])
         .png()
         .toBuffer();
+
       composedBuffer = await sharp(baseBuf)
         .composite([{ input: resizedLogo, top, left }])
         .png()
@@ -524,6 +525,9 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
         .composite([{ input: resizedLogo, top, left }])
         .png()
         .toBuffer();
+    }
+  }
+
     let svgLayers = '';
 
     if (addWatermark === 'true') {
