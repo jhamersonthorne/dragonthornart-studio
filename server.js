@@ -493,8 +493,37 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
         .raw()
         .toBuffer();
 
-      if (hex !== '#FFFFFF') {
-        for (let i = 0; i < data.length; i += 4) {
+            const bgMask = new Uint8Array(W * H);
+      const stack = [0, W - 1, (H - 1) * W, W * H - 1];
+      for (const s of stack) bgMask[s] = 1;
+      const br = data[0], bg = data[1], bb = data[2];
+      while (stack.length > 0) {
+        const cur = stack.pop();
+        const x = cur % W;
+        const y = (cur - x) / W;
+        const nexts = [
+          x > 0 ? cur - 1 : -1,
+          x < W - 1 ? cur + 1 : -1,
+          y > 0 ? cur - W : -1,
+          y < H - 1 ? cur + W : -1
+        ];
+        for (const n of nexts) {
+          if (n < 0 || bgMask[n]) continue;
+          const p = n * 4;
+          const dist = Math.abs(data[p] - br) + Math.abs(data[p + 1] - bg) + Math.abs(data[p + 2] - bb);
+          const lum = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+          if (dist < 28 && lum > 195) {
+            bgMask[n] = 1;
+            stack.push(n);
+          }
+        }
+      }
+
+      for (let idx = 0; idx < W * H; idx++) {
+        const i = idx * 4;
+        if (bgMask[idx]) {
+          data[i + 3] = 0;
+        } else if (hex !== '#FFFFFF') {
           const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
           const shade = Math.min(1, lum * 1.04);
           data[i] = Math.round(tr * shade);
@@ -503,17 +532,16 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
         }
       }
 
-      const cardSize = 740;
-      const cardOffset = Math.round((W - cardSize) / 2);
-      const productCard = await sharp(data, { raw: { width: W, height: H, channels: 4 } })
-        .resize(cardSize, cardSize, { fit: 'cover' })
+      const cutoutProduct = await sharp(data, { raw: { width: W, height: H, channels: 4 } })
+        .resize(900, 900, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
         .png()
         .toBuffer();
 
       baseBuf = await sharp(bgRaw, { raw: { width: W, height: H, channels: 4 } })
-        .composite([{ input: productCard, top: cardOffset, left: cardOffset }])
+        .composite([{ input: cutoutProduct, top: 50, left: 50 }])
         .png()
         .toBuffer();
+
 
       composedBuffer = await sharp(baseBuf)
         .composite([{ input: resizedLogo, top, left }])
