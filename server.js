@@ -542,6 +542,9 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
       const svgStr = lt + 'svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" xmlns="' + SVG_NS + '"' + gt + svgLayers + lt + '/svg' + gt;
       compositeList.push({ input: Buffer.from(svgStr), top: 0, left: 0 });
     }
+    if (addCircleBadge === 'true') {
+      const badgeSize = Math.max(125, Math.round(w * 0.145));
+      const pad = Math.round(w * 0.025);
 
           try {
         const iconSource = (appConfig.iconUrl && appConfig.iconUrl.startsWith('http'))
