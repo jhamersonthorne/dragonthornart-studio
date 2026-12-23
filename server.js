@@ -532,11 +532,7 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
           data[i + 2] = Math.round(tb * shade);
         }
       }
-                    if (mockupType === 'Sublimation Mug') { const br = data[0], bg = data[1], bb = data[2]; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; const d = Math.abs(data[i] - br) + Math.abs(data[i + 1] - bg) + Math.abs(data[i + 2] - bb); const inHandleHole = x > 712 && x < 910 && y > 305 && y < 665; const floorShadow = d < 42 && ((x < 220 && y > 690) || (x > 695 && y > 710) || y > 842); if (y > 872 || floorShadow || (inHandleHole && d < 32)) data[i + 3] = 0; } }
-
-
-
-
+            if (mockupType === 'Sublimation Mug') { const br = data[0], bg = data[1], bb = data[2]; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; const d = Math.abs(data[i] - br) + Math.abs(data[i + 1] - bg) + Math.abs(data[i + 2] - bb); const inHandleHole = x > 712 && x < 910 && y > 305 && y < 665; const underHandle = x > 700 && y > 735; const leftCorner = x < 165 && y > 700; if (y > 868 || underHandle || leftCorner || (inHandleHole && d < 32)) data[i + 3] = 0; } }
       const cutoutProduct = await sharp(data, { raw: { width: W, height: H, channels: 4 } })
         .resize(900, 900, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
         .png()
