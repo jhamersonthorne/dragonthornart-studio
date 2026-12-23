@@ -493,7 +493,8 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
           for (let x = 0; x < W; x++) {
                         const i = (y * W + x) * 4;
 
-            const inOuterMargin = x < 95 || x > W - 95 || y < 55 || y > H - 45;
+                        const inOuterMargin = x < 8 || x > W - 8 || y < 8 || y > H - 8;
+
             const cornerDist = Math.abs(data[i] - br) + Math.abs(data[i + 1] - bg) + Math.abs(data[i + 2] - bb);
             if (inOuterMargin && cornerDist < 38) continue;
             const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
@@ -542,25 +543,23 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
       compositeList.push({ input: Buffer.from(svgStr), top: 0, left: 0 });
     }
 
-    if (addCircleBadge === 'true') {
-      const badgeSize = Math.max(125, Math.round(w * 0.145));
-      const pad = Math.round(w * 0.025);
-      if (appConfig.iconUrl && appConfig.iconUrl.startsWith('http')) {
-        try {
-          const iconResp = await axios.get(appConfig.iconUrl, { responseType: 'arraybuffer', timeout: 8000 });
-          const circleMask = Buffer.from(
-            lt + 'svg width="' + badgeSize + '" height="' + badgeSize + '" xmlns="' + SVG_NS + '"' + gt +
-            lt + 'circle cx="' + (badgeSize / 2) + '" cy="' + (badgeSize / 2) + '" r="' + (badgeSize / 2) + '" fill="#fff"/' + gt +
-            lt + '/svg' + gt
-          );
-          const badgeImg = await sharp(Buffer.from(iconResp.data))
-            .resize(badgeSize, badgeSize, { fit: 'cover' })
-            .composite([{ input: circleMask, blend: 'dest-in' }])
-            .png()
-            .toBuffer();
-          compositeList.push({ input: badgeImg, top: pad, left: pad });
-        } catch (bErr) {}
-      }
+          try {
+        const iconSource = (appConfig.iconUrl && appConfig.iconUrl.startsWith('http'))
+          ? Buffer.from((await axios.get(appConfig.iconUrl, { responseType: 'arraybuffer' })).data)
+          : templatePath.join(__dirname, 'badge.png');
+        const circleMask = Buffer.from(
+          lt + 'svg width="' + badgeSize + '" height="' + badgeSize + '"' + gt +
+          lt + 'circle cx="' + (badgeSize / 2) + '" cy="' + (badgeSize / 2) + '" r="' + (badgeSize / 2) + '" fill="#fff"/' + gt +
+          lt + '/svg' + gt
+        );
+        const badgeImg = await sharp(iconSource)
+          .resize(badgeSize, badgeSize, { fit: 'cover' })
+          .composite([{ input: circleMask, blend: 'dest-in' }])
+          .png()
+          .toBuffer();
+        compositeList.push({ input: badgeImg, top: pad, left: pad });
+      } catch (bErr) {}
+
     }
 
     const isTransparentExport = mockupType === 'Transparent PNG Only' && addWatermark !== 'true' && addCircleBadge !== 'true';
