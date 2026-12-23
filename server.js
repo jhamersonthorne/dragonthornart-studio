@@ -532,7 +532,7 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
           data[i + 2] = Math.round(tb * shade);
         }
       }
-                  if (mockupType === 'Sublimation Mug') { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (y >= 748 || x < 238 || x > 845 || (x > 645 && y > 675)) data[(y * W + x) * 4 + 3] = 0; }
+        if (mockupType === 'Sublimation Mug') { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (y >= 748 || x < 238 || x > 815 || (x > 625 && y > 665)) data[(y * W + x) * 4 + 3] = 0; }
 
 
       const cutoutProduct = await sharp(data, { raw: { width: W, height: H, channels: 4 } })
