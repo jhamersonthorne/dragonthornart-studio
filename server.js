@@ -512,7 +512,8 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
           const p = n * 4;
           const dist = Math.abs(data[p] - br) + Math.abs(data[p + 1] - bg) + Math.abs(data[p + 2] - bb);
           const lum = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
-                    if (mockupType === 'Sublimation Mug' ? (dist < 30 && lum > 140) : (dist < 8 && lum > 195)) {
+                    if (mockupType === 'Sublimation Mug' ? (dist < 10 && lum > 205) : (dist < 8 && lum > 195)) {
+
             bgMask[n] = 1;
             stack.push(n);
           }
