@@ -431,7 +431,7 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
       'T-Shirt': 'tshirt.png',
       'Hoodie': 'hoodie.png',
       'Sublimation Mug': 'mug.png',
-      'Baseball Cap': 'cap.png'
+      'Baseball Cap': 'cap.png',
       'Tote Bag': 'totebag.png',
       
     };
