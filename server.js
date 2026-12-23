@@ -559,7 +559,7 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
           .toBuffer();
         compositeList.push({ input: badgeImg, top: pad, left: pad });
       } catch (bErr) {}
-
+  }
     }
 
     const isTransparentExport = mockupType === 'Transparent PNG Only' && addWatermark !== 'true' && addCircleBadge !== 'true';
