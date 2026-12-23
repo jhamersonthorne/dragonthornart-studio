@@ -524,7 +524,7 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
         .composite([{ input: resizedLogo, top, left }])
         .png()
         .toBuffer();
-    }
+    
     let svgLayers = '';
 
     if (addWatermark === 'true') {
