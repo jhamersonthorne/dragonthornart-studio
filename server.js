@@ -488,29 +488,33 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
           .toBuffer({ resolveWithObject: true });
 
         const W = info.width, H = info.height;
-        const br = data[0], bg = data[1], bb = data[2];
-        for (let y = 0; y < H; y++) {
-          for (let x = 0; x < W; x++) {
-                        const i = (y * W + x) * 4;
+              const bgRaw = await sharp(templatePath.join(__dirname, 'bg.png'))
+        .resize(W, H, { fit: 'cover' })
+        .ensureAlpha()
+        .raw()
+        .toBuffer();
 
-                        const inOuterMargin = x < 8 || x > W - 8 || y < 8 || y > H - 8;
-
-            const cornerDist = Math.abs(data[i] - br) + Math.abs(data[i + 1] - bg) + Math.abs(data[i + 2] - bb);
-            if (inOuterMargin && cornerDist < 38) continue;
-            const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
-            const shade = Math.min(1, lum * 1.04);
-            data[i] = Math.round(tr * shade);
-            data[i + 1] = Math.round(tg * shade);
-            data[i + 2] = Math.round(tb * shade);
-          }
+              if (hex !== '#FFFFFF') {
+        for (let i = 0; i < data.length; i += 4) {
+          const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
+          const shade = Math.min(1, lum * 1.04);
+          data[i] = Math.round(tr * shade);
+          data[i + 1] = Math.round(tg * shade);
+          data[i + 2] = Math.round(tb * shade);
         }
-
-
-        baseBuf = await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
-          .png()
-          .toBuffer();
       }
 
+      const cardSize = 740;
+      const cardOffset = Math.round((W - cardSize) / 2);
+      const productCard = await sharp(data, { raw: { width: W, height: H, channels: 4 } })
+        .resize(cardSize, cardSize, { fit: 'cover' })
+        .png()
+        .toBuffer();
+
+      baseBuf = await sharp(bgRaw, { raw: { width: W, height: H, channels: 4 } })
+        .composite([{ input: productCard, top: cardOffset, left: cardOffset }])
+        .png()
+        .toBuffer();
       composedBuffer = await sharp(baseBuf)
         .composite([{ input: resizedLogo, top, left }])
         .png()
