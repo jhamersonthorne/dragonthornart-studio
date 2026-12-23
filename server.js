@@ -532,6 +532,7 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
           data[i + 2] = Math.round(tb * shade);
         }
       }
+      if (mockupType === 'Sublimation Mug') { for (let idx = 775 * W; idx < W * H; idx++) data[idx * 4 + 3] = 0; }
 
       const cutoutProduct = await sharp(data, { raw: { width: W, height: H, channels: 4 } })
         .resize(900, 900, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
