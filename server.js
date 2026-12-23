@@ -526,8 +526,6 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
         .toBuffer();
     }
 
-      { let svgLayers = '';
-
     if (addWatermark === 'true') {
       svgLayers +=
         lt + 'defs' + gt +
