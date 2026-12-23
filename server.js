@@ -491,7 +491,7 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
         const br = data[0], bg = data[1], bb = data[2];
         for (let y = 0; y < H; y++) {
           for (let x = 0; x < W; x++) {
-            const i = (y * W + x) * 4;
+           const inOuterMargin = x < 8 || x > W - 8 || y < 8 || y > H - 8;
             const inOuterMargin = x < 95 || x > W - 95 || y < 55 || y > H - 45;
             const cornerDist = Math.abs(data[i] - br) + Math.abs(data[i + 1] - bg) + Math.abs(data[i + 2] - bb);
             if (inOuterMargin && cornerDist < 38) continue;
