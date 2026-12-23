@@ -432,6 +432,8 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
       'Hoodie': 'hoodie.png',
       'Sublimation Mug': 'mug.png',
       'Baseball Cap': 'cap.png'
+      'Tote Bag': 'totebag.png',
+      
     };
 
     const colorHexMap = {
@@ -493,38 +495,14 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
         .raw()
         .toBuffer();
 
-            const bgMask = new Uint8Array(W * H);
-      const stack = [0, W - 1, (H - 1) * W, W * H - 1];
-      for (const s of stack) bgMask[s] = 1;
-      const br = data[0], bg = data[1], bb = data[2];
-      while (stack.length > 0) {
-        const cur = stack.pop();
-        const x = cur % W;
-        const y = (cur - x) / W;
-        const nexts = [
-          x > 0 ? cur - 1 : -1,
-          x < W - 1 ? cur + 1 : -1,
-          y > 0 ? cur - W : -1,
-          y < H - 1 ? cur + W : -1
-        ];
-        for (const n of nexts) {
-          if (n < 0 || bgMask[n]) continue;
-          const p = n * 4;
-          const dist = Math.abs(data[p] - br) + Math.abs(data[p + 1] - bg) + Math.abs(data[p + 2] - bb);
-          const lum = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
-                    if (mockupType === 'Sublimation Mug' ? (dist < 10 && lum > 205) : (dist < 8 && lum > 195)) {
-
-            bgMask[n] = 1;
-            stack.push(n);
-          }
-        }
-      }
-
-      for (let idx = 0; idx < W * H; idx++) {
-        const i = idx * 4;
-        if (bgMask[idx]) {
+                  for (let i = 0; i < data.length; i += 4) {
+        const a = data[i + 3];
+        if (a < 128) {
           data[i + 3] = 0;
-        } else if (hex !== '#FFFFFF') {
+          continue;
+        }
+        data[i + 3] = a > 235 ? 255 : a;
+        if (hex !== '#FFFFFF') {
           const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
           const shade = Math.min(1, lum * 1.04);
           data[i] = Math.round(tr * shade);
@@ -532,7 +510,8 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
           data[i + 2] = Math.round(tb * shade);
         }
       }
-              if (mockupType === 'Sublimation Mug') { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; const inBody = x >= 166 && x <= 700 && y >= 158 && y <= 858; const inHandle = x > 695 && x <= 956 && y >= 246 && y <= 728; const dx = (x - 792) / 102, dy = (y - 486) / 162; if ((!inBody && !inHandle) || dx * dx + dy * dy < 1) data[i + 3] = 0; } } { const aCopy = new Uint8Array(W * H); for (let k = 0; k < W * H; k++) aCopy[k] = data[k * 4 + 3]; const isApparel = mockupType === 'Hoodie' || mockupType === 'T-Shirt'; for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) { const k = y * W + x; const touchesBg = !aCopy[k - 1] || !aCopy[k + 1] || !aCopy[k - W] || !aCopy[k + W]; const touchesNearBg = isApparel && (!aCopy[k - 2] || !aCopy[k + 2] || !aCopy[k - 2 * W] || !aCopy[k + 2 * W]); if (aCopy[k] === 255 && (touchesBg || touchesNearBg)) data[k * 4 + 3] = touchesBg ? 0 : 120; } }
+
+    
       const cutoutProduct = await sharp(data, { raw: { width: W, height: H, channels: 4 } })
         .resize(900, 900, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
         .png()
