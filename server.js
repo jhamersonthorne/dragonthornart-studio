@@ -526,7 +526,6 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
         .png()
         .toBuffer();
     }
-  }
 
       let svgLayers = '';
 
