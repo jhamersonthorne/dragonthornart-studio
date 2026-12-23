@@ -418,7 +418,7 @@ app.post('/api/process-mockup', upload.single('design'), async (req, res) => {
         .toBuffer();
         } else {
     const placementMap = {
-      'T-Shirt': { box: 370, cx: 500, cy: 430 },
+      'T-Shirt': { box: 255, cx: 500, cy: 430 },
       'Hoodie': { box: 230, cx: 500, cy: 455 },
       'Sublimation Mug': { box: 190, cx: 455, cy: 500 },
       'Baseball Cap': { box: 195, cx: 500, cy: 445 },
@@ -532,8 +532,7 @@ const cleanLogoRaw = await sharp(workingLogoBuffer)
           data[i + 2] = Math.round(tb * shade);
         }
       }
-                              if (mockupType === 'Sublimation Mug') { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; const inBody = x >= 166 && x <= 700 && y >= 158 && y <= 858; const inHandle = x > 695 && x <= 956 && y >= 246 && y <= 728; const dx = (x - 792) / 102, dy = (y - 486) / 162; if ((!inBody && !inHandle) || dx * dx + dy * dy < 1) data[i + 3] = 0; } } { const aCopy = new Uint8Array(W * H); for (let k = 0; k < W * H; k++) aCopy[k] = data[k * 4 + 3]; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const k = y * W + x; if (aCopy[k] === 255 && (!aCopy[k - 1] || !aCopy[k + 1] || !aCopy[k - W] || !aCopy[k + W])) data[k * 4 + 3] = 120; } }
-
+              if (mockupType === 'Sublimation Mug') { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; const inBody = x >= 166 && x <= 700 && y >= 158 && y <= 858; const inHandle = x > 695 && x <= 956 && y >= 246 && y <= 728; const dx = (x - 792) / 102, dy = (y - 486) / 162; if ((!inBody && !inHandle) || dx * dx + dy * dy < 1) data[i + 3] = 0; } } { const aCopy = new Uint8Array(W * H); for (let k = 0; k < W * H; k++) aCopy[k] = data[k * 4 + 3]; const isApparel = mockupType === 'Hoodie' || mockupType === 'T-Shirt'; for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) { const k = y * W + x; const touchesBg = !aCopy[k - 1] || !aCopy[k + 1] || !aCopy[k - W] || !aCopy[k + W]; const touchesNearBg = isApparel && (!aCopy[k - 2] || !aCopy[k + 2] || !aCopy[k - 2 * W] || !aCopy[k + 2 * W]); if (aCopy[k] === 255 && (touchesBg || touchesNearBg)) data[k * 4 + 3] = touchesBg ? 0 : 120; } }
       const cutoutProduct = await sharp(data, { raw: { width: W, height: H, channels: 4 } })
         .resize(900, 900, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
         .png()
